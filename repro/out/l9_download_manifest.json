@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "status": "blocked_by_upstream_http_403",
+  "created_at_utc": "2026-12-07T12:00:45+00:00",
+  "data_source": {
+    "path": "data/pulsebat/LMO_10Ah_W_5000.xlsx",
+    "sheet": "SOC ALL",
+    "rows": 950,
+    "unique_cells": 95,
+    "sha256": "845e67d3ae6d1df9ac98eb2f6a6fa5cfaa03fa1c8edd07a5ac78b76f0fcb3f42"
+  },
+  "selection_rule": {
+    "description": "Sort one entry per ID by numeric SOH (fraction), then string ID ascending. Divide the ranked cells into three contiguous near-equal groups (first groups receive any remainder). Within each group select zero-based offsets np.rint((group_size - 1) * [0.25, 0.50, 0.75]); np.rint uses half-even ties. No SOH thresholds, manual substitutions or availability-based choices.",
+    "strata": [
+      {
+        "stratum": "low",
+        "pool_count": 32,
+        "soh_min": 0.51908,
+        "soh_max": 0.80443,
+        "rank_first": 1,
+        "rank_last": 32
+      },
+      {
+        "stratum": "middle",
+        "pool_count": 32,
+        "soh_min": 0.80747,
+        "soh_max": 0.88531,
+        "rank_first": 33,
+        "rank_last": 64
+      },
+      {
+        "stratum": "high",
+        "pool_count": 31,
+        "soh_min": 0.88591,
+        "soh_max": 0.94788,
+        "rank_first": 65,
+        "rank_last": 95
+      }
+    ]
+  },
+  "archive": {
+    "metadata_path": "repro/out/zenodo_record.json",
+    "zenodo_record_id": 13360631,
+    "doi": "10.5281/zenodo.13360631",
+    "name": "Batch 1-Model Establishment.zip",
+    "size_bytes": 7405595876,
+    "zenodo_checksum": "md5:eb30573e736630b7acb1c7aa15773629",
+    "api_url": "https://zenodo.org/api/records/13360631/files/Batch%201-Model%20Establishment.zip/content",
+    "file_url": "https://zenodo.org/records/13360631/files/Batch%201-Model%20Establishment.zip?download=1",
+    "directory_status": "unreadable_due_to_http_403",
+    "package_status": "not_downloaded"
+  },
+  "probes": [
+    {
+      "url": "https://zenodo.org/records/13360631/files/Batch%201-Model%20Establishment.zip?download=1",
+      "route": "Python OpenSSL TLS verified, HTTP Range through source network",
+      "http_status": 403,
+      "response": "Access to this resource has been restricted due to unusual traffic from your network.",
+      "reference": "5f2dd97b33b7a16f74532072947c3e30"
+    },
+    {
+      "url": "https://zenodo.org/api/records/13360631/files/Batch%201-Model%20Establishment.zip/content",
+      "route": "Python OpenSSL TLS verified, HTTP Range through source network",
+      "http_status": 403,
+      "response": "Access to this resource has been restricted due to unusual traffic from your network.",
+      "reference": "69f1ab1a14b04cf66853f242d9519721"
+    },
+    {
+      "url": "https://api.github.com/repos/terencetaothucb/Pulse-Voltage-Response-Generation/releases",
+      "http_status": 200,
+      "response": "v1.0.0 release has zero assets. README identifies Zenodo as the raw-data distribution. GitHub examples are processed data or extracted worksteps."
+    },
+    {
+      "url": "https://huggingface.co/datasets/Sakthigsjhy/MagBridge-Battery",
+      "response": "Candidate derivative release; license notice explicitly says upstream raw PulseBat files are not redistributed."
+    },
+    {
+      "url": "https://api.github.com/repos/terencetaothucb/Pulse-Voltage-Response-Generation/git/trees/main?recursive=1",
+      "local_metadata_path": "repro/ghtree.json",
+      "tree_truncated": false,
+      "blob_count": 21,
+      "selected_basename_matches": {
+        "PIP15827A00220999": [],
+        "PIP15825A00103075": [],
+        "PIP15829A06101445": [],
+        "PIP15N21A03207437": [],
+        "PIP15N26A01201901": [],
+        "PIP15N08A03230424": [],
+        "PIP15D25A03219538": [],
+        "PIP15D19A03226854": [],
+        "PIP15N12A03225967": []
+      }
+    }
+  ],
+  "downloaded_files": 0,
+  "verified_files": 0,
+  "records": [
+    {
+      "cell_id": "PIP15827A00220999",
+      "battery_no": 10,
+      "soh": 0.60549,
+      "stratum": "low",
+      "global_rank": 9,
+      "stratum_quantile": 0.25,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_10_SOC_5-55_Part_1-1_ID_PIP15827A00220999.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_10_SOC_5-55_Part_1-1_ID_PIP15827A00220999.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_10_SOC_5-55_Part_1-1_ID_PIP15827A00220999.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "battery_no": 25,
+      "soh": 0.66769,
+      "stratum": "low",
+      "global_rank": 17,
+      "stratum_quantile": 0.5,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_25_SOC_5-65_Part_1-1_ID_PIP15825A00103075.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_25_SOC_5-65_Part_1-1_ID_PIP15825A00103075.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_25_SOC_5-65_Part_1-1_ID_PIP15825A00103075.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "battery_no": 17,
+      "soh": 0.69576,
+      "stratum": "low",
+      "global_rank": 24,
+      "stratum_quantile": 0.75,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_17_SOC_5-65_Part_1-1_ID_PIP15829A06101445.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_17_SOC_5-65_Part_1-1_ID_PIP15829A06101445.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_17_SOC_5-65_Part_1-1_ID_PIP15829A06101445.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "battery_no": 40,
+      "soh": 0.86738,
+      "stratum": "middle",
+      "global_rank": 41,
+      "stratum_quantile": 0.25,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_40_SOC_5-80_Part_1-1_ID_PIP15N21A03207437.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_40_SOC_5-80_Part_1-1_ID_PIP15N21A03207437.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_40_SOC_5-80_Part_1-1_ID_PIP15N21A03207437.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "battery_no": 42,
+      "soh": 0.87445,
+      "stratum": "middle",
+      "global_rank": 49,
+      "stratum_quantile": 0.5,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_42_SOC_5-80_Part_1-1_ID_PIP15N26A01201901.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_42_SOC_5-80_Part_1-1_ID_PIP15N26A01201901.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_42_SOC_5-80_Part_1-1_ID_PIP15N26A01201901.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "battery_no": 91,
+      "soh": 0.87927,
+      "stratum": "middle",
+      "global_rank": 56,
+      "stratum_quantile": 0.75,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_91_SOC_5-85_Part_1-1_ID_PIP15N08A03230424.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_91_SOC_5-85_Part_1-1_ID_PIP15N08A03230424.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_91_SOC_5-85_Part_1-1_ID_PIP15N08A03230424.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "battery_no": 41,
+      "soh": 0.89075,
+      "stratum": "high",
+      "global_rank": 73,
+      "stratum_quantile": 0.25,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_41_SOC_5-80_Part_1-1_ID_PIP15D25A03219538.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_41_SOC_5-80_Part_1-1_ID_PIP15D25A03219538.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_41_SOC_5-80_Part_1-1_ID_PIP15D25A03219538.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "battery_no": 69,
+      "soh": 0.89939,
+      "stratum": "high",
+      "global_rank": 80,
+      "stratum_quantile": 0.5,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_69_SOC_5-85_Part_1-1_ID_PIP15D19A03226854.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_69_SOC_5-85_Part_1-1_ID_PIP15D19A03226854.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_69_SOC_5-85_Part_1-1_ID_PIP15D19A03226854.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "battery_no": 92,
+      "soh": 0.90827,
+      "stratum": "high",
+      "global_rank": 87,
+      "stratum_quantile": 0.75,
+      "observed_soc_percent": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "source_filename": "LMO_C_10_B_92_SOC_5-85_Part_1-1_ID_PIP15N12A03225967.xlsx",
+      "expected_part_count_from_processed_filename": 1,
+      "status": "not_downloaded",
+      "members": [
+        {
+          "name": "LMO_C_10_B_92_SOC_5-85_Part_1-1_ID_PIP15N12A03225967.xlsx",
+          "archive_member_path": null,
+          "planned_path": "data/raw/LMO_C_10_B_92_SOC_5-85_Part_1-1_ID_PIP15N12A03225967.xlsx",
+          "status": "pending_archive_directory",
+          "size_bytes": null,
+          "crc32_expected": null,
+          "crc32_actual": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Large / licensed inputs that must be obtained from the original source
+data/raw/*
+!data/raw/README.md
+repro/paper.txt
+repro/paper_clean.txt
+
+# Scratch outputs
+repro/out/debug/
+*.log
+.DS_Store
+Thumbs.db

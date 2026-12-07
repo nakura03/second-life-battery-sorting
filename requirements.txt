@@ -1,0 +1,7 @@
+# Runtime dependencies — deliberately minimal.
+# The reproduction was written for an environment without scipy / sklearn /
+# matplotlib; those are NOT required and are not used anywhere in repro/.
+numpy>=1.24
+pandas>=2.0
+openpyxl>=3.1
+Pillow>=10.0

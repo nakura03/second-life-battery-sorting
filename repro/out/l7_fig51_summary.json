@@ -1,0 +1,196 @@
+{
+  "conclusion": "无法判定",
+  "source_pdf_page": 51,
+  "source_object": 274,
+  "chart_printed": {
+    "rmse_pp": 3.24,
+    "mae_pp": 2.37
+  },
+  "table_5_1": {
+    "rmse_pp": 3.24,
+    "mae_pp": 2.37
+  },
+  "calibration": {
+    "x": {
+      "slope": 0.0017436712108025525,
+      "intercept": 0.1982586090915657,
+      "ticks": [
+        [
+          116,
+          0.4
+        ],
+        [
+          230,
+          0.6
+        ],
+        [
+          345,
+          0.8
+        ],
+        [
+          460,
+          1.0
+        ]
+      ],
+      "residual_px": [
+        0.30078465562346013,
+        -0.39973844812544723,
+        -0.10026155187435937,
+        0.19921534437672853
+      ],
+      "rms_px": 0.27386190324124027,
+      "max_abs_px": 0.39973844812544723
+    },
+    "y": {
+      "slope": -0.002469135802469136,
+      "intercept": 1.2888888888888892,
+      "ticks": [
+        [
+          360,
+          0.4
+        ],
+        [
+          279,
+          0.6
+        ],
+        [
+          198,
+          0.8
+        ],
+        [
+          117,
+          1.0
+        ]
+      ],
+      "residual_px": [
+        4.4964032497318834e-14,
+        8.992806499463767e-14,
+        8.992806499463767e-14,
+        8.992806499463767e-14
+      ],
+      "rms_px": 8.106006236035609e-14,
+      "max_abs_px": 8.992806499463767e-14
+    }
+  },
+  "resolved_subset": {
+    "n_points": 16,
+    "rmse_pp": 6.126252243571089,
+    "mae_pp": 5.172215106358872,
+    "median_signed_error_pp": 2.9896213416436614,
+    "p95_abs_error_pp": 10.912581385321241,
+    "median_abs_error_pp": 4.236880780836732
+  },
+  "n_color_components": 21,
+  "unresolved_components": [
+    {
+      "area_px": 203,
+      "bbox": [
+        226,
+        250,
+        243,
+        268
+      ]
+    },
+    {
+      "area_px": 540,
+      "bbox": [
+        246,
+        232,
+        292,
+        269
+      ]
+    },
+    {
+      "area_px": 100,
+      "bbox": [
+        340,
+        208,
+        350,
+        223
+      ]
+    },
+    {
+      "area_px": 110,
+      "bbox": [
+        362,
+        183,
+        371,
+        198
+      ]
+    },
+    {
+      "area_px": 940,
+      "bbox": [
+        368,
+        151,
+        425,
+        184
+      ]
+    }
+  ],
+  "subset_sensitivity": {
+    "22": {
+      "n_points": 16,
+      "rmse_pp": 6.142186394014352,
+      "mae_pp": 5.178365064615675,
+      "median_signed_error_pp": 3.003795041834728,
+      "p95_abs_error_pp": 10.931105385769932,
+      "median_abs_error_pp": 4.268647669182984
+    },
+    "30": {
+      "n_points": 16,
+      "rmse_pp": 6.129775003621373,
+      "mae_pp": 5.176081466103165,
+      "median_signed_error_pp": 2.988563905413022,
+      "p95_abs_error_pp": 10.8979245051186,
+      "median_abs_error_pp": 4.261580928555031
+    },
+    "35": {
+      "n_points": 16,
+      "rmse_pp": 6.126252243571089,
+      "mae_pp": 5.172215106358872,
+      "median_signed_error_pp": 2.9896213416436614,
+      "p95_abs_error_pp": 10.912581385321241,
+      "median_abs_error_pp": 4.236880780836732
+    },
+    "40": {
+      "n_points": 16,
+      "rmse_pp": 6.124414342332613,
+      "mae_pp": 5.17253384564038,
+      "median_signed_error_pp": 2.994732021224139,
+      "p95_abs_error_pp": 10.912581385321241,
+      "median_abs_error_pp": 4.26445210594143
+    },
+    "45": {
+      "n_points": 16,
+      "rmse_pp": 6.120622965444947,
+      "mae_pp": 5.170195606716087,
+      "median_signed_error_pp": 3.0124774435805746,
+      "p95_abs_error_pp": 10.909615125299098,
+      "median_abs_error_pp": 4.290039436995014
+    },
+    "50": {
+      "n_points": 16,
+      "rmse_pp": 6.1215063180061495,
+      "mae_pp": 5.163258644134522,
+      "median_signed_error_pp": 2.9528547499614755,
+      "p95_abs_error_pp": 10.941788872226665,
+      "median_abs_error_pp": 4.30301329980095
+    }
+  },
+  "chroma_peaks_by_radius_px": {
+    "3": 40,
+    "4": 39,
+    "5": 36
+  },
+  "unresolved_area_fraction": 0.6843817787418656,
+  "hypothetical_95_row_check": {
+    "assumed_n_rows": 95,
+    "assumed_one_row_per_resolved_marker": true,
+    "remaining_rows": 79,
+    "remaining_rmse_pp_needed": 2.2410907583061213,
+    "remaining_mae_pp_needed": 1.8024627632690895
+  },
+  "review": "Reviewed original tick glyphs and the annotation overlay as pixel grids. A rendered-image review was unavailable.",
+  "scope": "One row per separable visible marker. Overplot multiplicities and original predictions are unknown."
+}

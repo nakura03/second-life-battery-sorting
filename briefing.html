@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.24% 没有复现出来 · 退役电池脉冲阻抗分选复现简报</title>
+<meta name="description" content="对 Tang (2026) 退役电池脉冲阻抗 SOH 分选方法的独立复现：三个体系、两层数据、一个没对上的数字，以及下一步计划。">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --paper:#f6f1e7;
+  --card:#fcf9f2;
+  --ink:#191510;
+  --muted:#6d6355;
+  --faint:#9b9183;
+  --rule:#d8cdbb;
+  --accent:#b02a1e;
+  --teal:#155e63;
+  --gold:#9a6b12;
+  --green:#3f6b36;
+  --serif:"Source Serif 4","Iowan Old Style","Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,Georgia,serif;
+  --sans:"Inter","Helvetica Neue","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --measure:44rem;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#14120f; --card:#1d1a15; --ink:#f1e9db; --muted:#b3a795;
+    --faint:#8a7f6e; --rule:#3b342a; --accent:#e0604f; --teal:#77b6bd;
+    --gold:#d0a24b; --green:#8fbd83;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:18px;line-height:1.78;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent);color:var(--paper)}
+a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--faint)}
+a:hover{color:var(--accent);border-color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 30px}
+.prose{max-width:var(--measure);margin-left:auto;margin-right:auto}
+.sans{font-family:var(--sans)}
+
+/* masthead */
+.masthead{
+  display:flex;justify-content:space-between;gap:20px;align-items:baseline;
+  border-bottom:1px solid var(--ink);padding:16px 0 12px;margin-top:8px;
+  font-family:var(--sans);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+}
+.masthead span:last-child{color:var(--muted);letter-spacing:.08em;text-transform:none}
+
+/* hero */
+.hero{padding:66px 0 18px}
+.kicker{
+  font-family:var(--sans);font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 22px;display:flex;gap:12px;align-items:center;
+}
+.kicker::after{content:"";height:1px;background:var(--accent);flex:0 0 70px}
+h1{
+  font-size:clamp(2.15rem,5.2vw,4.7rem);line-height:1.06;letter-spacing:-.022em;
+  font-weight:600;margin:0 0 26px;
+}
+h1 .l1,h1 .l2{display:block}
+h1 .l1{white-space:nowrap}
+h1 .em{font-style:italic;font-weight:400;color:var(--muted);font-size:.8em;line-height:1.12}
+@media (max-width:720px){h1 .l1{white-space:normal}}
+.standfirst{
+  font-size:clamp(1.08rem,1.7vw,1.32rem);line-height:1.72;max-width:52rem;
+  margin:0 0 30px;color:var(--ink);
+}
+.standfirst b{background:linear-gradient(transparent 62%, color-mix(in srgb, var(--gold) 28%, transparent) 62%)}
+.byline{
+  font-family:var(--sans);font-size:12.5px;color:var(--muted);letter-spacing:.03em;
+  display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--rule);padding-top:14px;
+}
+.byline b{color:var(--ink);font-weight:600}
+
+/* stat strip */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:28px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);
+  padding:22px 0 20px;margin:38px 0 10px;
+}
+.stat b{display:block;font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.stat span{display:block;font-family:var(--sans);font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.stat .up{color:var(--accent)}
+
+/* toc */
+nav.toc{
+  display:flex;flex-wrap:wrap;gap:7px 24px;padding:18px 0;margin:18px 0 0;
+  border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:12.5px;
+}
+nav.toc a{color:var(--muted);border:0;letter-spacing:.02em}
+nav.toc a b{color:var(--accent);font-weight:600;margin-right:5px}
+nav.toc a:hover{color:var(--ink)}
+
+/* chapters */
+.chapter{padding:76px 0 30px;border-top:1px solid var(--rule);margin-top:46px}
+.chapter:first-of-type{border-top:0;margin-top:0}
+.sec-head{display:grid;grid-template-columns:105px minmax(0,1fr);gap:24px;align-items:start;margin-bottom:26px}
+.sec-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.14em;color:var(--accent);
+  padding-top:14px;border-top:1px solid var(--accent);margin-top:6px;
+}
+h2{
+  font-size:clamp(1.75rem,3.3vw,2.65rem);line-height:1.2;letter-spacing:-.015em;
+  font-weight:600;margin:0;text-wrap:balance;
+}
+h2 .light{font-weight:400;color:var(--muted)}
+h3{font-size:1.18rem;line-height:1.4;margin:30px 0 10px;font-weight:600}
+p{margin:0 0 1.15em}
+.lede{font-size:1.12rem;line-height:1.8}
+.lede::first-letter{
+  float:left;font-size:3.5em;line-height:.86;padding:.06em .12em 0 0;
+  font-weight:600;color:var(--accent);
+}
+.pull{
+  font-size:clamp(1.3rem,2.2vw,1.7rem);line-height:1.5;font-weight:400;
+  border-left:3px solid var(--accent);padding:2px 0 2px 26px;margin:38px auto;
+  max-width:44rem;color:var(--ink);
+}
+.pull span{color:var(--muted)}
+
+/* figures */
+figure{margin:40px auto;max-width:1020px}
+figure.wide{max-width:1120px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+figcaption{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 18px;align-items:baseline;
+  border-top:1px solid var(--rule);margin-top:12px;padding-top:9px;
+  font-family:var(--sans);font-size:12.5px;line-height:1.6;color:var(--muted);
+}
+figcaption b{color:var(--ink);font-weight:600;letter-spacing:.04em;white-space:nowrap}
+figcaption .src{text-align:right;color:var(--faint);white-space:nowrap}
+
+/* svg typography */
+.chart text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.chart .ttl{font-size:14px;font-weight:600;fill:var(--ink);letter-spacing:.01em}
+.chart .val{font-size:13px;font-weight:600;fill:var(--ink);font-variant-numeric:tabular-nums}
+.chart .tick{font-size:11.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart .note{font-size:11px;fill:var(--faint)}
+.chart .axis{stroke:var(--ink);stroke-width:1.2;fill:none}
+.chart .grid{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 5}
+.chart .zero{stroke:var(--faint);stroke-width:1;stroke-dasharray:4 4;fill:none}
+.chart .arrow{stroke:var(--muted);stroke-width:1.4;fill:none}
+
+/* evidence disclosure */
+details.evidence{
+  max-width:50rem;margin:34px auto 10px;border-top:1px solid var(--ink);
+  border-bottom:1px solid var(--rule);padding:0;
+}
+details.evidence summary{
+  cursor:pointer;list-style:none;padding:15px 0 14px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.08em;color:var(--teal);
+  display:flex;align-items:center;gap:12px;
+}
+details.evidence summary::-webkit-details-marker{display:none}
+details.evidence summary::before{
+  content:"+";display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border:1px solid var(--teal);border-radius:50%;
+  font-size:13px;line-height:1;flex:0 0 18px;
+}
+details.evidence[open] summary::before{content:"−"}
+details.evidence[open] summary{border-bottom:1px dotted var(--rule)}
+details.evidence .inner{padding:20px 0 26px;font-size:16px;line-height:1.72}
+details.evidence .inner p{margin-bottom:1em}
+details.evidence h3{font-family:var(--sans);font-size:13px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);margin:24px 0 8px}
+details.evidence h3:first-child{margin-top:0}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin:16px 0 22px;font-family:var(--sans);font-size:13px;line-height:1.55}
+caption{caption-side:top;text-align:left;font-family:var(--sans);font-size:12px;color:var(--muted);padding-bottom:7px}
+th{text-align:left;font-weight:600;border-bottom:1px solid var(--ink);padding:7px 10px 7px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
+tr.total td{border-top:1px solid var(--ink);border-bottom:0;font-weight:600}
+.ok{color:var(--green);font-weight:600}
+.warn{color:var(--gold);font-weight:600}
+.bad{color:var(--accent);font-weight:600}
+
+/* margin notes and boxes */
+.note-box{
+  max-width:50rem;margin:30px auto;padding:18px 22px;background:var(--card);
+  border:1px solid var(--rule);border-left:4px solid var(--gold);
+  font-size:15.5px;line-height:1.7;
+}
+.note-box b{font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;
+  text-transform:uppercase;display:block;margin-bottom:6px;color:var(--gold)}
+.note-box p:last-child{margin-bottom:0}
+.kv{display:grid;grid-template-columns:11rem 1fr;gap:6px 18px;font-size:14.5px;margin:14px 0}
+.kv dt{font-family:var(--sans);font-size:12px;color:var(--muted);padding-top:3px}
+.kv dd{margin:0}
+code,kbd{font-family:var(--mono);font-size:.86em;background:color-mix(in srgb, var(--ink) 7%, transparent);
+  padding:.12em .38em;border-radius:3px}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:var(--card);
+  border:1px solid var(--rule);padding:16px 18px;overflow-x:auto;margin:16px 0}
+pre code{background:none;padding:0;font-size:inherit}
+ul,ol{margin:0 0 1.1em;padding-left:1.35em}
+li{margin-bottom:.45em}
+li::marker{color:var(--accent)}
+.small{font-size:14px;color:var(--muted)}
+.center{text-align:center}
+
+/* end matter */
+.colophon{margin-top:80px;border-top:2px solid var(--ink);padding:34px 0 60px;
+  font-family:var(--sans);font-size:12.5px;line-height:1.7;color:var(--muted)}
+.colophon .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;max-width:1000px;margin:0 auto}
+.colophon h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+.colophon a{color:var(--muted);border-color:var(--rule)}
+.colophon a:hover{color:var(--accent)}
+.sources{max-width:50rem;margin:0 auto 30px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.sources li{margin-bottom:.3em}
+
+@media (max-width:820px){
+  body{font-size:17px}
+  .wrap{padding:0 20px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:20px}
+  .sec-head{grid-template-columns:1fr;gap:10px}
+  .sec-no{border-top:0;padding-top:0;margin:0}
+  h1{max-width:none}
+  .colophon .grid{grid-template-columns:1fr}
+  figure{margin:30px auto}
+  figcaption{grid-template-columns:1fr;gap:4px}
+  figcaption b{white-space:normal}
+  figcaption .src{text-align:left;white-space:normal}
+}
+@media print{
+  :root{--paper:#fff;--card:#fff;--ink:#000;--muted:#444;--faint:#666;--rule:#bbb;--accent:#8a1f16;--teal:#134c50}
+  body{font-size:10.5pt}
+  .masthead,nav.toc{display:none}
+  .chapter{page-break-inside:avoid;border-top:1px solid #999}
+  details.evidence{border-top:1px solid #999}
+  details.evidence summary{color:#000}
+  a{border:0}
+  figure{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="masthead">
+    <span>Reproduction Brief · 独立复现</span>
+    <span>2026-12 · 第一版</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+  <p class="kicker">独立复现 · 退役电池 · 脉冲阻抗</p>
+  <h1><span class="l1">3.24% 没有复现出来。</span><span class="l2 em">但差距的来源，比差距本身更有用。</span></h1>
+  <p class="standfirst">
+    我把上届论文的整条 <b>IDW-Poly Ridge</b> 流水线用公开数据重跑了一遍：两个体系落在同一量级，
+    第三个体系差了 <b>2.3 倍</b>。更关键的是，两条完全不同的「修法」都能把它拉回论文附近——
+    这说明问题不在代码，而在 <b>SOC 与 SOH 的纠缠</b>。
+  </p>
+  <div class="byline">
+    <span>对象：Tang Guodong, NUS 苏州研究院, 2026</span>
+    <span>数据：PulseBat · 464 只电芯（含实验室老化）</span>
+    <span>协议：留一电池交叉验证（LOBO-CV）</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>3</b><span>个体系逐项对账<br>LMO / NMC / LFP</span></div>
+    <div class="stat"><b class="up">+4.10</b><span>LMO 10 Ah 的差距<br>7.34 vs 3.24 个百分点</span></div>
+    <div class="stat"><b>2.63</b><span>加一个脉冲前电压后<br>7.34 → 2.63</span></div>
+    <div class="stat"><b>68.4%</b><span>图 5.1 无法解析的<br>有色像素占比</span></div>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 310" role="img" aria-label="哑铃图：三个体系的论文 RMSE 与复现 RMSE，LMO 10 Ah 差距最大" xmlns="http://www.w3.org/2000/svg"><line x1="200.0" y1="38.0" x2="200.0" y2="258.0" class="grid" /><text x="200.0" y="285.0" class="tick" text-anchor="middle" >0</text><line x1="372.5" y1="38.0" x2="372.5" y2="258.0" class="grid" /><text x="372.5" y="285.0" class="tick" text-anchor="middle" >2</text><line x1="545.0" y1="38.0" x2="545.0" y2="258.0" class="grid" /><text x="545.0" y="285.0" class="tick" text-anchor="middle" >4</text><line x1="717.5" y1="38.0" x2="717.5" y2="258.0" class="grid" /><text x="717.5" y="285.0" class="tick" text-anchor="middle" >6</text><line x1="890.0" y1="38.0" x2="890.0" y2="258.0" class="grid" /><text x="890.0" y="285.0" class="tick" text-anchor="middle" >8</text><line x1="200.0" y1="258.0" x2="890.0" y2="258.0" class="axis" /><text x="545.0" y="307.0" class="note" text-anchor="middle" >SOH RMSE（百分点，越低越好）</text><circle cx="196.0" cy="40.0" r="5" fill="var(--faint)" /><text x="208.0" y="44.0" class="note" text-anchor="start" >论文声称</text><circle cx="292.0" cy="40.0" r="5" fill="var(--accent)" /><text x="304.0" y="44.0" class="note" text-anchor="start" >本次复现</text><text x="172.0" y="85.0" class="ttl" text-anchor="end" >LMO 10 Ah</text><line x1="479.5" y1="80.0" x2="832.9" y2="80.0" class="axis" stroke="var(--rule)" stroke-width="6"/><circle cx="479.5" cy="80.0" r="7" fill="var(--faint)" /><circle cx="832.9" cy="80.0" r="8" fill="var(--accent)" /><text x="479.5" y="60.0" class="val" text-anchor="middle" >3.24</text><text x="832.9" y="60.0" class="val" text-anchor="start" >7.34</text><text x="656.2" y="106.0" class="note" text-anchor="fill="var(--accent)" font-weight="600"" >+4.10 pp</text><text x="172.0" y="155.0" class="ttl" text-anchor="end" >NMC 21 Ah</text><line x1="379.4" y1="150.0" x2="449.2" y2="150.0" class="axis" stroke="var(--rule)" stroke-width="6"/><circle cx="379.4" cy="150.0" r="7" fill="var(--faint)" /><circle cx="449.2" cy="150.0" r="8" fill="var(--accent)" /><text x="379.4" y="130.0" class="val" text-anchor="middle" >2.08</text><text x="449.2" y="130.0" class="val" text-anchor="start" >2.89</text><text x="414.3" y="176.0" class="note" text-anchor="fill="var(--accent)" font-weight="600"" >+0.81 pp</text><text x="172.0" y="225.0" class="ttl" text-anchor="end" >LFP 35 Ah</text><line x1="536.4" y1="220.0" x2="584.4" y2="220.0" class="axis" stroke="var(--rule)" stroke-width="6"/><circle cx="536.4" cy="220.0" r="7" fill="var(--faint)" /><circle cx="584.4" cy="220.0" r="8" fill="var(--accent)" /><text x="536.4" y="200.0" class="val" text-anchor="middle" >3.90</text><text x="584.4" y="200.0" class="val" text-anchor="start" >4.46</text><text x="560.4" y="246.0" class="note" text-anchor="fill="var(--accent)" font-weight="600"" >+0.56 pp</text></svg>
+    <figcaption><b>图 0 · 论文声称与严格复现</b>
+      <span>严格 21 列、pooled LOBO；单位 SOH 百分点，越低越好。</span>
+      <span class="src">数据：repro/out/table51_paper21.csv</span>
+    </figcaption>
+  </figure>
+</section>
+
+<nav class="toc" aria-label="目录">
+  <a href="#pipeline"><b>01</b>流水线</a>
+  <a href="#table51"><b>02</b>三个体系</a>
+  <a href="#lmo"><b>03</b>LMO 的病因</a>
+  <a href="#rank"><b>04</b>有效维度</a>
+  <a href="#capacity"><b>05</b>容量归一化</a>
+  <a href="#soc"><b>06</b>U 形曲线</a>
+  <a href="#paths"><b>07</b>两种取法</a>
+  <a href="#figure"><b>08</b>图与表</a>
+  <a href="#verdict"><b>09</b>带走什么</a>
+  <a href="#plan"><b>10</b>下一步</a>
+  <a href="#reproduce"><b>附</b>自己跑</a>
+</nav>
+
+<!-- ============================================================ 01 -->
+<section class="chapter" id="pipeline">
+  <div class="sec-head">
+    <div class="sec-no">01 · 方法</div>
+    <h2>论文想用 5 秒脉冲替代 EIS。流水线本身，是成立的。</h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">传统内阻谱（EIS）要扫几十分钟，还得有专业仪器。论文的赌注是：给电芯打一个 5 秒的直流脉冲，看电压怎么回弹，就能反推出两个频点的复阻抗，再把阻抗映射成 SOH。整条链路有八个步骤，每一步都可以单独检验。</p>
+    <p>我按论文的公式把八步全部重写，只做了两处替换：用<b>有界 Levenberg–Marquardt</b> 代替环境里没有的 trust-region-reflective；用<b>五个转折点 + 时间常数先验</b>代替逐点拟合（因为公开处理表只给转折点）。这两处替换不是免费的，所以先用已知真值的合成波形量了代价。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 356" role="img" aria-label="流程图：从 5 秒脉冲到 SOH 预测的八步流水线" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker></defs><rect x="30.0" y="60.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="30.0" y="60.0" width="4.0" height="78.0" fill="var(--teal)" /><text x="46.0" y="91.0" class="ttl" text-anchor="start" >5 s 直流脉冲</text><text x="46.0" y="115.0" class="note" text-anchor="start" >100 Hz · 0.5C</text><rect x="265.0" y="60.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="265.0" y="60.0" width="4.0" height="78.0" fill="var(--teal)" /><text x="281.0" y="91.0" class="ttl" text-anchor="start" >二阶 RC 拟合</text><text x="281.0" y="115.0" class="note" text-anchor="start" >R0 R1 C1 R2 C2</text><rect x="500.0" y="60.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="500.0" y="60.0" width="4.0" height="78.0" fill="var(--gold)" /><text x="516.0" y="91.0" class="ttl" text-anchor="start" >反演两个频点</text><text x="516.0" y="115.0" class="note" text-anchor="start" >100 Hz / 1 Hz → 4 特征</text><rect x="735.0" y="60.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="735.0" y="60.0" width="4.0" height="78.0" fill="var(--gold)" /><text x="751.0" y="91.0" class="ttl" text-anchor="start" >× 额定容量</text><text x="751.0" y="115.0" class="note" text-anchor="start" >Z × C_nominal</text><rect x="735.0" y="205.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="735.0" y="205.0" width="4.0" height="78.0" fill="var(--gold)" /><text x="751.0" y="236.0" class="ttl" text-anchor="start" >(SOC−50)²</text><text x="751.0" y="260.0" class="note" text-anchor="start" >抛物线去耦</text><rect x="500.0" y="205.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="500.0" y="205.0" width="4.0" height="78.0" fill="var(--accent)" /><text x="516.0" y="236.0" class="ttl" text-anchor="start" >二阶升阶</text><text x="516.0" y="260.0" class="note" text-anchor="start" >5 输入 → 21 列</text><rect x="265.0" y="205.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="265.0" y="205.0" width="4.0" height="78.0" fill="var(--accent)" /><text x="281.0" y="236.0" class="ttl" text-anchor="start" >岭回归 + IDW</text><text x="281.0" y="260.0" class="note" text-anchor="start" >逆密度加权</text><rect x="30.0" y="205.0" width="195.0" height="78.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="30.0" y="205.0" width="4.0" height="78.0" fill="var(--ink)" /><text x="46.0" y="236.0" class="ttl" text-anchor="start" >LOBO-CV</text><text x="46.0" y="260.0" class="note" text-anchor="start" >留一只物理电芯</text><line x1="231.0" y1="99.0" x2="258.0" y2="99.0" class="arrow" marker-end="url(#ar)"/><line x1="466.0" y1="99.0" x2="493.0" y2="99.0" class="arrow" marker-end="url(#ar)"/><line x1="701.0" y1="99.0" x2="728.0" y2="99.0" class="arrow" marker-end="url(#ar)"/><line x1="832.0" y1="138.0" x2="832.0" y2="196.0" class="arrow" marker-end="url(#ar)"/><line x1="724.0" y1="244.0" x2="697.0" y2="244.0" class="arrow" marker-end="url(#ar)"/><line x1="489.0" y1="244.0" x2="462.0" y2="244.0" class="arrow" marker-end="url(#ar)"/><line x1="224.0" y1="244.0" x2="197.0" y2="244.0" class="arrow" marker-end="url(#ar)"/><text x="480.0" y="332.0" class="note" text-anchor="middle" >每一步都可单独替换：我们替换了第 2–3 步的提取方式、第 5 步的 SOC 表达，以及第 6 步的列数。</text></svg>
+    <figcaption><b>图 1 · 八步流水线</b>
+      <span>颜色区分「测量 / 特征 / 模型 / 评估」四段。本复现主要在第 2–3、5、6 步做替换与审计。</span>
+      <span class="src">代码：repro/src/</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>为什么值得认真复现：如果这条路走通，分选线的节拍会从「小时级充放电」降到「分钟级脉冲」。真正需要验证的不是某个回归器，而是<b>脉冲响应里到底有没有足够的阻抗信息</b>。</p>
+    <p class="pull">“能跑通”和“能复现论文的数字”是两件事。<span>这份工作把两者分开记录。</span></p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 01 · 数据、协议与两处替换</summary>
+    <div class="inner">
+      <h3>数据</h3>
+      <p>PulseBat 包含 464 只电芯：绝大多数是<b>真实退役</b>电芯，另有 67 只实验室加速老化电芯（2.1 Ah，用于对照）。覆盖 3 种正极、6 种容量、3 种封装、6 种历史工况。每只电芯做三步：1C 容量标定（真值 SOH）、1C 脉冲调 SOC、5 s × 0.5C 脉冲注入（100 Hz 采样，静置 75 s）。本复现用到三个退役电芯子集：</p>
+      <table>
+        <caption>表 1 · 本复现用到的三个子集</caption>
+        <thead><tr><th>子集</th><th>容量</th><th class="num">电芯</th><th class="num">样本</th><th>SOC</th><th>SOH</th></tr></thead>
+        <tbody>
+          <tr><td>LMO 跨容量</td><td>10 / 25 / 26 Ah</td><td class="num">95 / 96 / 98</td><td class="num">950 / 948 / 980</td><td>5–50 %</td><td>0.43–1.03</td></tr>
+          <tr><td>NMC 21 Ah</td><td>21 Ah</td><td class="num">52</td><td class="num">520</td><td>5–50 %</td><td>0.75–1.01</td></tr>
+          <tr><td>LFP 非线性</td><td>35 Ah</td><td class="num">56</td><td class="num">560</td><td>5–50 %</td><td>0.74–0.96</td></tr>
+        </tbody>
+      </table>
+      <p>处理表只到 50 % SOC，不是缺数据：PulseBat 的 SOC 以额定容量为分母，测试上限 = 该电芯 SOH − 5 %，所以官方只发布到 50 %。想覆盖更高 SOC，必须读原始 100 Hz 工作簿。</p>
+      <p>另一个需要在论文里写明的限定：<b>NMC 21 Ah 并不是长尾分布</b>。52 只电芯里 47 只 SOH ≥ 0.95，只有 3 只 &lt; 0.85（30 行 / 520 行）。所以本复现中 IDW 的“尾部改善”只有这 3 只电芯的样本基础；方向可见，但不足以支撑强结论。</p>
+
+      <h3>为什么是 LOBO，而不是随机划分</h3>
+      <p>同一只电芯在相邻 SOC 下的阻抗几乎一样。若全局随机 8:2 划分，同一只电芯会同时落进训练和测试，模型只要“记住”它就能插值，指标会虚高。论文按<b>物理电芯</b>留出：N 只电芯，每轮用 N−1 只的全部 SOC 样本训练，剩下 1 只盲测。本复现沿用这一协议，并把标准化、KDE、正则系数选择全部关在训练折内。</p>
+
+      <h3>21 列还是 28 列</h3>
+      <p>论文 §4.2 规定 5 个输入：4 个阻抗特征 + (SOC−50)²，二阶完全展开 = 1 + 5 + 15 = <b>21 列</b>。早期脚本额外喂了原始 SOC，变成 6 输入 / <b>28 列</b>，三个体系都更好。历史报告里的 6.77 / 2.30 / 4.21 来自 28 列；本简报统一用 21 列，28 列作为对照披露。</p>
+
+      <h3>两处替换的代价</h3>
+      <table>
+        <caption>表 2 · L1：合成波形上的参数与特征重构误差（中位数）</caption>
+        <thead><tr><th>估计方式</th><th class="num">R₀</th><th class="num">R₁</th><th class="num">R₂</th><th class="num">Z100′</th><th class="num">Z100″</th><th class="num">Z1′</th><th class="num">Z1″</th></tr></thead>
+        <tbody>
+          <tr><td>NLS：只用 5 s 脉冲</td><td class="num">0.1 %</td><td class="num">0.2 %</td><td class="num bad">59.9 %</td><td class="num">0.12 %</td><td class="num">0.32 %</td><td class="num">0.07 %</td><td class="num">0.21 %</td></tr>
+          <tr><td>NLS：脉冲 + 75 s 静置</td><td class="num">0.1 %</td><td class="num">0.1 %</td><td class="num">0.1 %</td><td class="num">0.08 %</td><td class="num">0.18 %</td><td class="num">0.04 %</td><td class="num">0.14 %</td></tr>
+          <tr><td>转折点 + τ 先验</td><td class="num">0.3 %</td><td class="num">3.6 %</td><td class="num">13.4 %</td><td class="num">0.32 %</td><td class="num">27.5 %</td><td class="num">6.2 %</td><td class="num">20.6 %</td></tr>
+        </tbody>
+      </table>
+      <p>只拟合 5 s 脉冲段时，τ₂ ≈ 110 s 的慢支路在 5 s 内只走完约 4.5 %，R₂ 完全不可辨识。好消息是它不拖累下游：同样 4 特征、同样 LOBO，真值 Z、NLS、转折点先验三种来源的 SOH 误差差 <b>&lt; 0.15 pp</b>。这既为转折点近似提供了合法性，也说明论文把 §3.3 写得很重（NLS、TRF、5 参数）在工程上是过度复杂度。</p>
+
+      <h3>复现环境</h3>
+      <p>Python 3.12 + numpy / pandas / openpyxl / Pillow，<b>没有 scipy / sklearn / matplotlib</b>。有界 LM、KDE、加权岭回归、全部图（包括本页的 SVG）都是手写的。原因很现实：项目初期 pip 源约 8 KB/s，装 scipy 要几小时。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 02 -->
+<section class="chapter" id="table51">
+  <div class="sec-head">
+    <div class="sec-no">02 · 对账</div>
+    <h2>严格按论文的 21 列复现：两个体系同量级，<span class="light">LMO 差了 4.10 个百分点。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">三个体系分别跑 LOBO，严格 5 输入 / 21 列，得到 <b>7.34 / 2.89 / 4.46</b>；论文是 <b>3.24 / 2.08 / 3.90</b>。NMC 与 LFP 仍在同一量级（差 0.81 / 0.56 pp），LMO 是结构性偏差——差了 2.3 倍。</p>
+    <p>这不是“代码跑错了”的那种失败。三个体系走的是同一套代码、同一套折、同一张 α 网格；只有 LMO 崩了。而 LMO 恰好是三个体系里唯一一个<b>SOH 跨度最大</b>（0.52–0.95）、且<b>阻抗与 SOH 的相关号会随 SOC 翻转</b>的子集。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 370" role="img" aria-label="分组柱状图：三个体系在论文、21 列与 28 列下的 RMSE" xmlns="http://www.w3.org/2000/svg"><line x1="80.0" y1="300.0" x2="910.0" y2="300.0" class="grid" /><text x="68.0" y="304.0" class="tick" text-anchor="end" >0</text><line x1="80.0" y1="243.5" x2="910.0" y2="243.5" class="grid" /><text x="68.0" y="247.5" class="tick" text-anchor="end" >2</text><line x1="80.0" y1="187.1" x2="910.0" y2="187.1" class="grid" /><text x="68.0" y="191.1" class="tick" text-anchor="end" >4</text><line x1="80.0" y1="130.6" x2="910.0" y2="130.6" class="grid" /><text x="68.0" y="134.6" class="tick" text-anchor="end" >6</text><line x1="80.0" y1="74.1" x2="910.0" y2="74.1" class="grid" /><text x="68.0" y="78.1" class="tick" text-anchor="end" >8</text><line x1="80.0" y1="300.0" x2="910.0" y2="300.0" class="axis" /><text x="24.0" y="38.0" class="note" text-anchor="start" >RMSE（百分点）</text><rect x="158.0" y="208.5" width="40.0" height="91.5" fill="var(--faint)" /><text x="178.0" y="200.5" class="val" text-anchor="middle" >3.24</text><rect x="210.0" y="92.8" width="40.0" height="207.2" fill="var(--accent)" /><text x="230.0" y="84.8" class="val" text-anchor="middle" >7.34</text><rect x="262.0" y="108.8" width="40.0" height="191.2" fill="var(--teal)" /><text x="282.0" y="100.8" class="val" text-anchor="middle" >6.77</text><text x="230.0" y="332.0" class="ttl" text-anchor="middle" >LMO 10 Ah</text><rect x="408.0" y="241.3" width="40.0" height="58.7" fill="var(--faint)" /><text x="428.0" y="233.3" class="val" text-anchor="middle" >2.08</text><rect x="460.0" y="218.4" width="40.0" height="81.6" fill="var(--accent)" /><text x="480.0" y="210.4" class="val" text-anchor="middle" >2.89</text><rect x="512.0" y="235.1" width="40.0" height="64.9" fill="var(--teal)" /><text x="532.0" y="227.1" class="val" text-anchor="middle" >2.30</text><text x="480.0" y="332.0" class="ttl" text-anchor="middle" >NMC 21 Ah</text><rect x="658.0" y="189.9" width="40.0" height="110.1" fill="var(--faint)" /><text x="678.0" y="181.9" class="val" text-anchor="middle" >3.90</text><rect x="710.0" y="174.2" width="40.0" height="125.8" fill="var(--accent)" /><text x="730.0" y="166.2" class="val" text-anchor="middle" >4.46</text><rect x="762.0" y="181.1" width="40.0" height="118.9" fill="var(--teal)" /><text x="782.0" y="173.1" class="val" text-anchor="middle" >4.21</text><text x="730.0" y="332.0" class="ttl" text-anchor="middle" >LFP 35 Ah</text><text x="80.0" y="362.0" class="note" text-anchor="start" >21 列 = 论文规格（4 阻抗 + 抛物线）；28 列 = 早期脚本多加原始 SOC。</text><rect x="690.0" y="78.0" width="12.0" height="12.0" fill="var(--faint)" /><text x="708.0" y="88.0" class="note" text-anchor="start" >论文</text><rect x="760.0" y="78.0" width="12.0" height="12.0" fill="var(--accent)" /><text x="778.0" y="88.0" class="note" text-anchor="start" >21 列</text><rect x="830.0" y="78.0" width="12.0" height="12.0" fill="var(--teal)" /><text x="848.0" y="88.0" class="note" text-anchor="start" >28 列</text></svg>
+    <figcaption><b>图 2 · 三种口径</b>
+      <span>21 列（论文规格）比 28 列（多加原始 SOC）在三个体系上都更差；28 列的历史数字不能冒充论文规格。</span>
+      <span class="src">数据：table51_paper21.csv / l2_protocol_audit.json</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>还有一个容易忽略的细节：把 LMO 限制在<b>单一 SOC</b> 上评估，误差会掉到 3.08（50 %）或 3.61（5 %），几乎正好是论文的 3.24。这说明 7.34 这个差距至少有三种可能来源：特征缺信息、评估跨了 SOC、或者两者叠加。下一节把这三条路放在一张图上。</p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 02 · 三种评估协议与单 SOC 敏感性</summary>
+    <div class="inner">
+      <h3>Table 5.1 的完整口径（28 列历史运行）</h3>
+      <table>
+        <caption>表 3 · 逐样本池化 / 按电芯平均 / 固定单一 SOC（RMSE / MAE，百分点）</caption>
+        <thead><tr><th>体系</th><th>论文</th><th class="num">池化</th><th class="num">按电芯平均</th><th class="num">SOC 50 %</th><th class="num">SOC 5 %</th></tr></thead>
+        <tbody>
+          <tr><td>LMO 10 Ah</td><td>3.24 / 2.37</td><td class="num bad">6.77 / 5.33</td><td class="num">5.33 / 3.78</td><td class="num">3.08 / 2.34</td><td class="num">3.61 / 2.53</td></tr>
+          <tr><td>NMC 21 Ah</td><td>2.08 / 1.42</td><td class="num">2.30 / 1.70</td><td class="num">0.78 / 0.63</td><td class="num">3.68 / 1.55</td><td class="num">2.41 / 1.34</td></tr>
+          <tr><td>LFP 35 Ah</td><td>3.90 / 3.15</td><td class="num">4.21 / 3.30</td><td class="num">2.91 / 2.35</td><td class="num">2.88 / 2.32</td><td class="num">4.84 / 3.77</td></tr>
+        </tbody>
+      </table>
+      <p>“按电芯平均”会系统性变好，因为它把 10 个 SOC 平均掉，等价于用均值阻抗预测均值 SOH；论文的协议是逐样本池化，所以本简报以池化为准。</p>
+
+      <h3>21 列下的单 SOC 敏感性</h3>
+      <table>
+        <caption>表 4 · 固定单一 SOC 时的 21 列 LOBO（SOC 列退化为常数，故与 28 列等价）</caption>
+        <thead><tr><th>体系</th><th class="num">5 %</th><th class="num">25 %</th><th class="num">50 %</th><th class="num">论文</th></tr></thead>
+        <tbody>
+          <tr><td>LMO 10 Ah</td><td class="num">3.61</td><td class="num">6.16</td><td class="num">3.08</td><td class="num">3.24</td></tr>
+          <tr><td>NMC 21 Ah</td><td class="num">2.41</td><td class="num">5.82</td><td class="num">3.68</td><td class="num">2.08</td></tr>
+          <tr><td>LFP 35 Ah</td><td class="num">4.84</td><td class="num">4.81</td><td class="num">2.88</td><td class="num">3.90</td></tr>
+        </tbody>
+      </table>
+      <p>注意 25 % SOC 反而最差（LMO 6.16）。单 SOC 不是“随便挑一档都好”，而是每个 SOC 档有自己的难度。LMO 在 5 % 与 50 % 都能到 3.1–3.6，说明这两档的阻抗—SOH 关系较干净；25 % 处最乱。</p>
+
+      <h3>数字的可复算性</h3>
+      <p>三个口径的原始预测都可由 <code>repro/exp_l2_real.py</code> 与 <code>exp_l2b_protocol_audit.py</code> 重跑；<code>repro/out/table51_reproduction.csv</code> 保留 28 列逐协议结果，<code>table51_paper21.csv</code> 保存 21 列结果。两次运行复跑一致。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 03 -->
+<section class="chapter" id="lmo">
+  <div class="sec-head">
+    <div class="sec-no">03 · 诊断</div>
+    <h2>LMO 的失败不是代码，是信息。<br><span class="light">加一个脉冲前电压，7.34 掉到 2.63。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">在同一批 95 只 LMO 电芯、同一划分、同一 α 网格下，只把<b>脉冲前电压 U1</b> 加进输入，RMSE 从 7.34 降到 <b>2.63</b>——比论文的 3.24 还好。只用 U1 加抛物线、完全不要阻抗，也有 3.90。</p>
+    <p>但这不是“发现了新传感器”。U1 之所以强，是因为 PulseBat 的 SOC 以<b>额定容量</b>为分母：一只 SOH 0.52 的电芯标称处在 50 % SOC 时，实际已接近它自己剩余容量的 96 %，OCV 自然更高。U1 在这里部分是这个测试协议的<b>容量读数</b>。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 360" role="img" aria-label="条形图：LMO 基线 7.34，仅 50% SOC 为 3.08，仅 5% SOC 为 3.61，加 U1 为 2.63，只用 U1 为 3.90" xmlns="http://www.w3.org/2000/svg"><line x1="320.0" y1="40.0" x2="320.0" y2="288.0" class="grid" /><text x="320.0" y="314.0" class="tick" text-anchor="middle" >0</text><line x1="454.1" y1="40.0" x2="454.1" y2="288.0" class="grid" /><text x="454.1" y="314.0" class="tick" text-anchor="middle" >2</text><line x1="588.3" y1="40.0" x2="588.3" y2="288.0" class="grid" /><text x="588.3" y="314.0" class="tick" text-anchor="middle" >4</text><line x1="722.4" y1="40.0" x2="722.4" y2="288.0" class="grid" /><text x="722.4" y="314.0" class="tick" text-anchor="middle" >6</text><line x1="856.6" y1="40.0" x2="856.6" y2="288.0" class="grid" /><text x="856.6" y="314.0" class="tick" text-anchor="middle" >8</text><line x1="320.0" y1="288.0" x2="870.0" y2="288.0" class="axis" /><text x="320.0" y="350.0" class="note" text-anchor="start" >LOBO-CV RMSE（百分点）</text><text x="304.0" y="71.0" class="tick" text-anchor="end" fill="var(--ink)">基线 · 跨 10 档 SOC 池化</text><rect x="320.0" y="51.0" width="492.2" height="30.0" fill="var(--accent)" rx="2"/><text x="821.2" y="71.0" class="val" text-anchor="start" >7.34</text><text x="304.0" y="119.0" class="tick" text-anchor="end" fill="var(--ink)">协议 · 仅评 50 % SOC</text><rect x="320.0" y="99.0" width="206.7" height="30.0" fill="var(--gold)" rx="2"/><text x="535.7" y="119.0" class="val" text-anchor="start" >3.08</text><text x="304.0" y="167.0" class="tick" text-anchor="end" fill="var(--ink)">协议 · 仅评 5 % SOC</text><rect x="320.0" y="147.0" width="241.8" height="30.0" fill="var(--gold)" rx="2"/><text x="570.8" y="167.0" class="val" text-anchor="start" >3.61</text><text x="304.0" y="215.0" class="tick" text-anchor="end" fill="var(--ink)">特征 · + U1（全 SOC）</text><rect x="320.0" y="195.0" width="176.1" height="30.0" fill="var(--teal)" rx="2"/><text x="505.1" y="215.0" class="val" text-anchor="start" >2.63</text><text x="304.0" y="263.0" class="tick" text-anchor="end" fill="var(--ink)">特征 · 只用 U1 + 抛物线</text><rect x="320.0" y="243.0" width="261.3" height="30.0" fill="var(--teal)" rx="2"/><text x="590.3" y="263.0" class="val" text-anchor="start" >3.90</text><line x1="537.3" y1="40.0" x2="537.3" y2="302.0" class="zero" stroke="var(--faint)"/><text x="544.3" y="34.0" class="note" text-anchor="start" fill="var(--faint)">论文 3.24</text></svg>
+    <figcaption><b>图 3 · 三条把 LMO 拉回 3.2 的路径</b>
+      <span>协议侧（只评单一 SOC）与特征侧（加 U1）都能闭合差距；它们指向同一个病因：SOC 与 SOH 纠缠。</span>
+      <span class="src">数据：l2_protocol_audit.json</span>
+    </figcaption>
+  </figure>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 340" role="img" aria-label="折线图：Z1 与 SOH 的相关系数从 5% SOC 的 +0.65 降到 50% SOC 的 -0.70" xmlns="http://www.w3.org/2000/svg"><line x1="100.0" y1="270.0" x2="870.0" y2="270.0" class="grid" /><text x="88.0" y="274.0" class="tick" text-anchor="end" >-0.8</text><line x1="100.0" y1="212.5" x2="870.0" y2="212.5" class="grid" /><text x="88.0" y="216.5" class="tick" text-anchor="end" >-0.4</text><line x1="100.0" y1="155.0" x2="870.0" y2="155.0" class="zero" /><text x="88.0" y="159.0" class="tick" text-anchor="end" >+0.0</text><line x1="100.0" y1="97.5" x2="870.0" y2="97.5" class="grid" /><text x="88.0" y="101.5" class="tick" text-anchor="end" >+0.4</text><line x1="100.0" y1="40.0" x2="870.0" y2="40.0" class="grid" /><text x="88.0" y="44.0" class="tick" text-anchor="end" >+0.8</text><text x="100.0" y="296.0" class="tick" text-anchor="middle" >5%</text><text x="271.1" y="296.0" class="tick" text-anchor="middle" >15%</text><text x="442.2" y="296.0" class="tick" text-anchor="middle" >25%</text><text x="613.3" y="296.0" class="tick" text-anchor="middle" >35%</text><text x="784.4" y="296.0" class="tick" text-anchor="middle" >45%</text><text x="870.0" y="296.0" class="tick" text-anchor="middle" >50%</text><line x1="100.0" y1="155.0" x2="870.0" y2="155.0" class="zero" /><text x="100.0" y="26.0" class="note" text-anchor="start" >容量归一化 Z1′ 与 SOH 的相关系数</text><text x="485.0" y="330.0" class="note" text-anchor="middle" >测试 SOC 档位</text><path d="M100.0,61.2 L185.6,67.5 L442.2,116.6 L613.3,194.9 L698.9,210.5 L870.0,255.4" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="100.0" cy="61.2" r="6" fill="var(--accent)" /><circle cx="185.6" cy="67.5" r="6" fill="var(--accent)" /><circle cx="442.2" cy="116.6" r="6" fill="var(--accent)" /><circle cx="613.3" cy="194.9" r="6" fill="var(--accent)" /><circle cx="698.9" cy="210.5" r="6" fill="var(--accent)" /><circle cx="870.0" cy="255.4" r="6" fill="var(--accent)" /><text x="108.0" y="51.6" class="val" text-anchor="start" fill="var(--teal)">+0.65</text><text x="862.0" y="277.6" class="val" text-anchor="end" fill="var(--teal)">−0.70</text><text x="493.6" y="22.8" class="note" text-anchor="fill="var(--muted)"" >同一特征：低 SOC 时“越大越新”，高 SOC 时“越大越旧”</text></svg>
+    <figcaption><b>图 4 · 同一个特征，两种符号</b>
+      <span>容量归一化 Z1′ 与 SOH 的相关系数：5 % SOC 时 +0.65，50 % SOC 时 −0.70。固定权重的线性模型无法同时满足两端。</span>
+      <span class="src">数据：l2_protocol_audit.json · 95 只 × 6 档</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>这条相关号翻转解释了为什么跨 SOC 池化会崩：模型只有一个 Z1′ 系数，它在 5 % 处要求“阻抗越大越新”，在 50 % 处要求“阻抗越大越旧”。(SOC−50)² 是一个对称抛物线，无法表达这种<b>符号翻转</b>；在 5–50 % 的半段里它甚至是单调的。</p>
+    <p class="pull">“抛物线去耦”在数学上是一个好主意，<span>但它假设 U 形是对称的；数据说不是。</span></p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 03 · 相关号翻转、组均值与 OCV 假说</summary>
+    <div class="inner">
+      <h3>分 SOC 的相关系数</h3>
+      <table>
+        <caption>表 5 · LMO 10 Ah：Z1′ × C_nominal 与 SOH 的 Pearson r</caption>
+        <thead><tr><th>SOC</th><th class="num">5 %</th><th class="num">10 %</th><th class="num">25 %</th><th class="num">35 %</th><th class="num">40 %</th><th class="num">50 %</th></tr></thead>
+        <tbody>
+          <tr><td>r</td><td class="num ok">+0.65</td><td class="num">+0.61</td><td class="num">+0.27</td><td class="num">−0.28</td><td class="num">−0.39</td><td class="num bad">−0.70</td></tr>
+        </tbody>
+      </table>
+      <p>组均值更直观：低 SOH 组（&lt;0.70）的 Z1′ 在 5 % SOC 是 101 mΩ·Ah、高 SOH 组（≥0.85）是 182；到 50 % SOC 完全反过来（178 vs 108）。同一个量，两端给出相反的排序。</p>
+
+      <h3>加 U1 的增量</h3>
+      <table>
+        <caption>表 6 · 同一 LOBO 流程下的输入消融（LMO 10 Ah，95 只 / 950 行）</caption>
+        <thead><tr><th>输入</th><th class="num">列数</th><th class="num">RMSE</th><th class="num">MAE</th><th class="num">相对基线</th></tr></thead>
+        <tbody>
+          <tr><td>4 阻抗 + 抛物线（论文规格）</td><td class="num">21</td><td class="num">7.34</td><td class="num">5.87</td><td class="num">—</td></tr>
+          <tr><td>4 阻抗 + 抛物线 + U1</td><td class="num">28</td><td class="num ok">2.63</td><td class="num">2.04</td><td class="num">−4.71</td></tr>
+          <tr><td>U1 + 抛物线</td><td class="num">6</td><td class="num">3.90</td><td class="num">3.04</td><td class="num">−3.44</td></tr>
+        </tbody>
+      </table>
+      <p>为什么 U1 这么有效：<b>在固定 SOC 下</b>，U1 与 SOH 的相关系数是 −0.95 ～ −0.99（LMO 的 OCV 曲线很陡，0.4 V 的差就足以把 SOH 从 0.52 排到 0.95）；把所有 SOC 混在一起时只有 −0.33，因为 U1 首先反映的是 SOC。论文正文只写了 4 个阻抗特征；若它的 LMO 那一档隐式用了任何 OCV 类量，数字就能对上。这只是<b>假设</b>，我们拿不到作者的特征矩阵。</p>
+
+      <h3>限定与替代解释</h3>
+      <p>“单 SOC 评估”是同样有力的替代解释：50 % 时 3.08、5 % 时 3.61。它与 U1 假说并不互斥——两者都说明“跨 SOC 的池化”是问题的核心。要区分它们，需要作者的特征表 / 逐折预测，或者 10 Ah 原始波形上的配对实验。下一阶段把这两件事都列进了计划。</p>
+      <p class="small">附：早期 28 列上的特征替换实验（Z4 7.25、R0/R5 7.40、R0/R1/R2 7.17、只用 OCV 11.00、R0/R5/OCV 3.30）方向一致；其中“只用 OCV 11.00”与本次“U1+抛物线 3.90”不矛盾，前者没有抛物线、也没有容量归一化。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 04 -->
+<section class="chapter" id="rank">
+  <div class="sec-head">
+    <div class="sec-no">04 · 结构</div>
+    <h2>四个频域特征，撑不起四个自由度。<br><span class="light">5 秒脉冲连 R₂ 都测不出来。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">把真实数据标准化后做 SVD，第 4 个奇异值相对首奇异值约 1e-15（绝对值约 1e-13），第 3 个只解释 0.003 %–0.58 % 的方差。四个“独立特征”的<b>有效维度只有 2–3</b>；而 5 秒脉冲对 R₂ 的估计误差中位数是 59.9 %。</p>
+    <p>这不是实现瑕疵，而是参数化本身的性质：在固定 τ₁=20 ms、τ₂=150 s 下，四个特征近似是 {R₀, R₁} 的四种线性组合。Z100″ 与 Z1″ 的相关系数是 +1.000——严格成比例，不是“接近”。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 400" role="img" aria-label="折线图：三个体系标准化设计矩阵的四个奇异值，第四个落在机器精度" xmlns="http://www.w3.org/2000/svg"><line x1="100.0" y1="320.0" x2="750.0" y2="320.0" class="grid" /><text x="88.0" y="324.0" class="tick" text-anchor="end" >1e-15</text><line x1="100.0" y1="240.6" x2="750.0" y2="240.6" class="grid" /><text x="88.0" y="244.6" class="tick" text-anchor="end" >1e-10</text><line x1="100.0" y1="161.2" x2="750.0" y2="161.2" class="grid" /><text x="88.0" y="165.2" class="tick" text-anchor="end" >1e-5</text><line x1="100.0" y1="81.8" x2="750.0" y2="81.8" class="grid" /><text x="88.0" y="85.8" class="tick" text-anchor="end" >1</text><text x="100.0" y="350.0" class="tick" text-anchor="middle" >σ1</text><text x="316.7" y="350.0" class="tick" text-anchor="middle" >σ2</text><text x="533.3" y="350.0" class="tick" text-anchor="middle" >σ3</text><text x="750.0" y="350.0" class="tick" text-anchor="middle" >σ4</text><text x="100.0" y="26.0" class="note" text-anchor="start" >标准化后设计矩阵的奇异值（对数轴）</text><line x1="100.0" y1="272.4" x2="750.0" y2="272.4" class="zero" /><text x="106.0" y="264.4" class="note" text-anchor="start" fill="var(--faint)">≈ 机器精度：σ4 是构造性零</text><path d="M100.0,54.2 L316.7,58.4 L533.3,88.7 L750.0,288.8" fill="none" stroke="var(--accent)" stroke-width="2.4"/><circle cx="100.0" cy="54.2" r="5.5" fill="var(--accent)" /><circle cx="316.7" cy="58.4" r="5.5" fill="var(--accent)" /><circle cx="533.3" cy="88.7" r="5.5" fill="var(--accent)" /><circle cx="750.0" cy="288.8" r="5.5" fill="var(--accent)" /><path d="M100.0,56.2 L316.7,60.8 L533.3,76.2 L750.0,293.4" fill="none" stroke="var(--teal)" stroke-width="2.4"/><circle cx="100.0" cy="56.2" r="5.5" fill="var(--teal)" /><circle cx="316.7" cy="60.8" r="5.5" fill="var(--teal)" /><circle cx="533.3" cy="76.2" r="5.5" fill="var(--teal)" /><circle cx="750.0" cy="293.4" r="5.5" fill="var(--teal)" /><path d="M100.0,55.3 L316.7,66.3 L533.3,72.9 L750.0,283.8" fill="none" stroke="var(--gold)" stroke-width="2.4"/><circle cx="100.0" cy="55.3" r="5.5" fill="var(--gold)" /><circle cx="316.7" cy="66.3" r="5.5" fill="var(--gold)" /><circle cx="533.3" cy="72.9" r="5.5" fill="var(--gold)" /><circle cx="750.0" cy="283.8" r="5.5" fill="var(--gold)" /><line x1="700.0" y1="100.0" x2="728.0" y2="100.0" class="axis" stroke="var(--accent)" stroke-width="2.4"/><circle cx="714.0" cy="100.0" r="4" fill="var(--accent)" /><text x="740.0" y="104.0" class="tick" text-anchor="start" fill="var(--ink)">LMO 10 Ah</text><line x1="700.0" y1="130.0" x2="728.0" y2="130.0" class="axis" stroke="var(--teal)" stroke-width="2.4"/><circle cx="714.0" cy="130.0" r="4" fill="var(--teal)" /><text x="740.0" y="134.0" class="tick" text-anchor="start" fill="var(--ink)">NMC 21 Ah</text><line x1="700.0" y1="160.0" x2="728.0" y2="160.0" class="axis" stroke="var(--gold)" stroke-width="2.4"/><circle cx="714.0" cy="160.0" r="4" fill="var(--gold)" /><text x="740.0" y="164.0" class="tick" text-anchor="start" fill="var(--ink)">LFP 35 Ah</text><text x="100.0" y="386.0" class="note" text-anchor="start" >σ3 只解释 0.003 %–0.58 % 的方差 → 有效维度约 2–3</text></svg>
+    <figcaption><b>图 5 · 奇异值谱</b>
+      <span>三个体系的 σ4 都在 1e-13 以下（构造性零）；σ3 比 σ1 小 1–2 个数量级，解释方差不到 0.6 %。</span>
+      <span class="src">数据：diag5.py / 复现报告_勘误.md C-3</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>连带结论有三条：其一，岭回归是稳健选择，但低秩<b>不证明</b>它不可替代（降维、特征选择同样可行）；其二，二阶升阶的 21 个基函数里真正独立的方向很少，非线性能力被高估；其三，“1 Hz = 固相扩散”的物理解释在本模型下站不住——1 Hz 处的主导项仍是 R₀ + 0.98 R₁。</p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 04 · 奇异值、R₂ 的频域贡献与 50 Hz 上限</summary>
+    <div class="inner">
+      <h3>奇异值</h3>
+      <table>
+        <caption>表 7 · 标准化设计矩阵的奇异值（真实数据）</caption>
+        <thead><tr><th>体系</th><th class="num">σ₁</th><th class="num">σ₂</th><th class="num">σ₃</th><th class="num">σ₄</th><th class="num">σ₃/σ₁</th><th class="num">前两维方差</th></tr></thead>
+        <tbody>
+          <tr><td>LMO 10 Ah</td><td class="num">54.18</td><td class="num">29.40</td><td class="num">0.367</td><td class="num">9.2e-14</td><td class="num">0.68 %</td><td class="num">99.996 %</td></tr>
+          <tr><td>NMC 21 Ah</td><td class="num">40.51</td><td class="num">20.83</td><td class="num">2.238</td><td class="num">4.7e-14</td><td class="num">5.5 %</td><td class="num">99.77 %</td></tr>
+          <tr><td>LFP 35 Ah</td><td class="num">46.24</td><td class="num">9.40</td><td class="num">3.618</td><td class="num">1.9e-13</td><td class="num">7.8 %</td><td class="num">99.42 %</td></tr>
+        </tbody>
+      </table>
+
+      <h3>R₂ 到底有多“看不见”</h3>
+      <p>在 τ₂ = 150 s 下，1 Hz 处慢支路的实部系数是 1.13e-6、虚部系数是 1.06e-3——两者差三个数量级，不能合并说“都是 1e-6”。更公平的算法是乘上 R₂ 的幅值再除以特征自身量级：R₂ 对两个实部没有可测影响；对 Z1″ 有 6.7 %–14.2 % 的相对贡献，但 Z1″ 本身只有该频点总阻抗的约 5 %，所以对整体特征的影响约 0.3 %–0.5 %。准确说法是<b>“1 Hz 的主导项仍是 R₀ 与 R₁，R₂ 只有微弱印记”</b>，而不是“完全不可见”。</p>
+
+      <h3>采样率的上限</h3>
+      <p>脉冲采样 100 Hz，奈奎斯特频率只有 50 Hz。所以“100 Hz 阻抗”是 RC 模型的<b>外推</b>，不是实测 EIS 点。这不等于重建无效，但它的准确性需要单独验证；任何把“100 Hz”当作实测频点的论证都要打折扣。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 05 -->
+<section class="chapter" id="capacity">
+  <div class="sec-head">
+    <div class="sec-no">05 · 容量</div>
+    <h2>容量归一化防止了灾难性外推，<br><span class="light">但没有打通容量壁垒。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">真实 10/25/26 Ah 混合 LOBO，论文协议下 RMSE 是 <b>10.14</b>（论文 6.26）；不归一化只升到 11.04。归一化在混合测试里只贡献 8 % 的改善——但在 LOCO（整规格留出）里，它把留出 10 Ah 的误差从 <b>261 %</b> 压到 <b>47 %</b>。</p>
+    <p>所以它的价值是“防止模型在没见过的容量上爆炸”，不是“插拔即用”。47 % 的误差在分选线上仍然没有意义。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 430" role="img" aria-label="双面板柱状图：混合 LOBO 与 LOCO 下各容量规格的 RMSE" xmlns="http://www.w3.org/2000/svg"><text x="80.0" y="54.0" class="ttl" text-anchor="start" >A · 混合 LOBO（论文 §5.2 协议）</text><line x1="80.0" y1="330.0" x2="455.0" y2="330.0" class="grid" /><text x="70.0" y="334.0" class="tick" text-anchor="end" >0</text><line x1="80.0" y1="270.0" x2="455.0" y2="270.0" class="grid" /><text x="70.0" y="274.0" class="tick" text-anchor="end" >4</text><line x1="80.0" y1="210.0" x2="455.0" y2="210.0" class="grid" /><text x="70.0" y="214.0" class="tick" text-anchor="end" >8</text><line x1="80.0" y1="150.0" x2="455.0" y2="150.0" class="grid" /><text x="70.0" y="154.0" class="tick" text-anchor="end" >12</text><line x1="80.0" y1="90.0" x2="455.0" y2="90.0" class="grid" /><text x="70.0" y="94.0" class="tick" text-anchor="end" >16</text><rect x="116.0" y="250.5" width="24.0" height="79.5" fill="var(--faint)" /><rect x="144.0" y="114.7" width="24.0" height="215.3" fill="var(--accent)" /><text x="128.0" y="243.5" class="val" text-anchor="middle" >5.3</text><text x="156.0" y="107.7" class="val" text-anchor="middle" >14.4</text><text x="142.0" y="354.0" class="tick" text-anchor="middle" >10 Ah</text><rect x="224.0" y="228.0" width="24.0" height="102.0" fill="var(--faint)" /><rect x="252.0" y="227.7" width="24.0" height="102.3" fill="var(--accent)" /><text x="236.0" y="221.0" class="val" text-anchor="middle" >6.8</text><text x="264.0" y="220.7" class="val" text-anchor="middle" >6.8</text><text x="250.0" y="354.0" class="tick" text-anchor="middle" >25 Ah</text><rect x="332.0" y="231.0" width="24.0" height="99.0" fill="var(--faint)" /><rect x="360.0" y="216.3" width="24.0" height="113.7" fill="var(--accent)" /><text x="344.0" y="224.0" class="val" text-anchor="middle" >6.6</text><text x="372.0" y="209.3" class="val" text-anchor="middle" >7.6</text><text x="358.0" y="354.0" class="tick" text-anchor="middle" >26 Ah</text><text x="560.0" y="54.0" class="ttl" text-anchor="start" >B · LOCO（留出整个规格，论文未做）</text><line x1="590.0" y1="330.0" x2="900.0" y2="330.0" class="grid" /><text x="580.0" y="334.0" class="tick" text-anchor="end" >0</text><line x1="590.0" y1="264.5" x2="900.0" y2="264.5" class="grid" /><text x="580.0" y="268.5" class="tick" text-anchor="end" >15</text><line x1="590.0" y1="199.1" x2="900.0" y2="199.1" class="grid" /><text x="580.0" y="203.1" class="tick" text-anchor="end" >30</text><line x1="590.0" y1="133.6" x2="900.0" y2="133.6" class="grid" /><text x="580.0" y="137.6" class="tick" text-anchor="end" >45</text><rect x="622.0" y="123.8" width="40.0" height="206.2" fill="var(--teal)" /><text x="642.0" y="115.8" class="val" text-anchor="middle" >47.2</text><text x="642.0" y="354.0" class="tick" text-anchor="middle" >10 Ah</text><rect x="722.0" y="227.3" width="40.0" height="102.7" fill="var(--teal)" /><text x="742.0" y="219.3" class="val" text-anchor="middle" >23.5</text><text x="742.0" y="354.0" class="tick" text-anchor="middle" >25 Ah</text><rect x="822.0" y="284.1" width="40.0" height="45.9" fill="var(--teal)" /><text x="842.0" y="276.1" class="val" text-anchor="middle" >10.5</text><text x="842.0" y="354.0" class="tick" text-anchor="middle" >26 Ah</text><text x="600.0" y="372.0" class="note" text-anchor="start" fill="var(--muted)">留出 10 Ah 时：不归一化 260.6 → 归一化 47.2（仍不可用）</text><rect x="600.0" y="396.0" width="12.0" height="12.0" fill="var(--faint)" /><text x="618.0" y="406.0" class="note" text-anchor="start" >论文</text><rect x="670.0" y="396.0" width="12.0" height="12.0" fill="var(--accent)" /><text x="688.0" y="406.0" class="note" text-anchor="start" >复现（混合 LOBO）</text><rect x="810.0" y="396.0" width="12.0" height="12.0" fill="var(--teal)" /><text x="828.0" y="406.0" class="note" text-anchor="start" >复现（LOCO）</text></svg>
+    <figcaption><b>图 6 · 混合 LOBO 与 LOCO</b>
+      <span>左：论文协议的混合盲测；右：留出一整个规格。25 Ah 几乎完全吻合（6.82 vs 6.8），10 Ah 是主要缺口。</span>
+      <span class="src">数据：l4_cross_capacity_real.json · 289 只 / 2878 行</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>注意一个混杂：10 Ah 来自 HEV1、25 Ah 来自 PHEV1、26 Ah 来自 HEV3。<b>容量与历史工况完全绑定</b>，所以不能把 10 Ah 的失败单独归因于容量。另一个细节：在 LOCO 下，25 Ah 与 26 Ah 不归一化反而更好（25 Ah：17.5 vs 23.5；26 Ah：8.4 vs 10.5），因为两者容量接近，归一化只是额外引入缩放误差。</p>
+    <p>合成数据上归一化曾把误差从 15.1 % 压到 6.5 %（−57 %），真实数据只有 −8 %。原因很直白：生成器里 R ∝ 1/C 是<b>精确植入</b>的，乘 C 正好抵消；真实电芯的设计、工艺、历史工况各不相同。</p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 05 · 全部数字与协议差异</summary>
+    <div class="inner">
+      <table>
+        <caption>表 8 · 跨容量实验（RMSE / MAE，百分点）</caption>
+        <thead><tr><th>配置</th><th class="num">整体</th><th class="num">10 Ah</th><th class="num">25 Ah</th><th class="num">26 Ah</th></tr></thead>
+        <tbody>
+          <tr><td>论文 §5.2</td><td class="num">6.26 / 4.85</td><td class="num">5.3</td><td class="num">6.8</td><td class="num">6.6</td></tr>
+          <tr><td>21 列 + 归一化，混合 LOBO</td><td class="num bad">10.14 / 7.65</td><td class="num bad">14.35</td><td class="num">6.82</td><td class="num">7.58</td></tr>
+          <tr><td>28 列 + 归一化，混合 LOBO</td><td class="num">10.13 / 7.60</td><td class="num">14.45</td><td class="num">6.73</td><td class="num">7.45</td></tr>
+          <tr><td>21 列，不归一化</td><td class="num">11.04 / 8.17</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>21 列 + 归一化，LOCO</td><td class="num">30.93 / 19.83</td><td class="num bad">47.24</td><td class="num">23.53</td><td class="num">10.52</td></tr>
+          <tr><td>21 列，不归一化，LOCO</td><td class="num">150.16</td><td class="num bad">260.64</td><td class="num">17.48</td><td class="num">8.36</td></tr>
+        </tbody>
+      </table>
+      <p><b>协议差异必须说清：</b>LOBO（混合后留一电芯）不等于 LOCO（留出一整个规格）。论文的 6.26 是 LOBO 口径，它不能推出“对没见过的容量规格也能用”。本复现的 LOCO 数字说明：不能。</p>
+      <p>那为什么论文的 LOBO 6.26 也复现不出来？10 Ah 子集贡献了大部分新增平方误差：14.35 对 5.3。10 Ah 恰好也是 Table 5.1 里失败的那一档——两次独立实验指向同一个特征提取问题。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 06 -->
+<section class="chapter" id="soc">
+  <div class="sec-head">
+    <div class="sec-no">06 · 形状</div>
+    <h2>「两端翘、中间低」的 U 形，<span class="light">在这三只电芯上没有出现。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">从 Zenodo 原始工作簿抽出 3 只 25 Ah 电芯、SOC 5–85 % 的真实曲线：低 SOC 端的抬升一致且显著（比各自最低点高 15 %–49 %），但高 SOC 端没有一致回升。B157 到 70 % 仍在一路下降；B90 到 85 % 处最低；只有 B61 在 55–70 % 回升约 10 %，随后又回落。</p>
+    <p>更贴切的描述是「<b>低 SOC 单调抬升 + 中高 SOC 平缓下降</b>」，不是对称 U 形。而且总阻抗的 SOC 依赖主要由 R₀ 支配（三只电芯的 R₀ 都随 SOC 单调下降），不是极化项。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 400" role="img" aria-label="三条 25 Ah 电芯的 R5 随 SOC 变化曲线，低 SOC 抬升、高 SOC 不回升" xmlns="http://www.w3.org/2000/svg"><rect x="90.0" y="40.0" width="92.5" height="290.0" fill="var(--gold)" opacity="0.07"/><rect x="552.5" y="40.0" width="277.5" height="290.0" fill="var(--teal)" opacity="0.06"/><line x1="90.0" y1="330.0" x2="830.0" y2="330.0" class="grid" /><text x="78.0" y="334.0" class="tick" text-anchor="end" >2.0</text><line x1="90.0" y1="261.0" x2="830.0" y2="261.0" class="grid" /><text x="78.0" y="265.0" class="tick" text-anchor="end" >2.5</text><line x1="90.0" y1="191.9" x2="830.0" y2="191.9" class="grid" /><text x="78.0" y="195.9" class="tick" text-anchor="end" >3.0</text><line x1="90.0" y1="122.9" x2="830.0" y2="122.9" class="grid" /><text x="78.0" y="126.9" class="tick" text-anchor="end" >3.5</text><line x1="90.0" y1="53.8" x2="830.0" y2="53.8" class="grid" /><text x="78.0" y="57.8" class="tick" text-anchor="end" >4.0</text><text x="90.0" y="356.0" class="tick" text-anchor="middle" >5</text><text x="182.5" y="356.0" class="tick" text-anchor="middle" >15</text><text x="275.0" y="356.0" class="tick" text-anchor="middle" >25</text><text x="367.5" y="356.0" class="tick" text-anchor="middle" >35</text><text x="460.0" y="356.0" class="tick" text-anchor="middle" >45</text><text x="552.5" y="356.0" class="tick" text-anchor="middle" >55</text><text x="645.0" y="356.0" class="tick" text-anchor="middle" >65</text><text x="737.5" y="356.0" class="tick" text-anchor="middle" >75</text><text x="830.0" y="356.0" class="tick" text-anchor="middle" >85</text><text x="460.0" y="390.0" class="note" text-anchor="middle" >SOC（% 额定容量）</text><text x="90.0" y="26.0" class="note" text-anchor="start" >5 s 脉冲的总极化电阻 R5（mΩ）</text><text x="136.2" y="62.0" class="note" text-anchor="fill="var(--gold)"" >低 SOC 一致抬升 15–49%</text><text x="691.2" y="62.0" class="note" text-anchor="fill="var(--teal)"" >高 SOC 无一致回升</text><path d="M90.0,58.2 L136.2,87.0 L182.5,75.9 L228.8,91.4 L275.0,98.0 L321.2,103.5 L367.5,84.7 L413.8,92.5 L460.0,107.9 L506.2,115.7 L552.5,112.4 L598.8,114.6 L645.0,127.8 L691.2,128.9" fill="none" stroke="var(--accent)" stroke-width="2.2"/><circle cx="90.0" cy="58.2" r="3.2" fill="var(--accent)" /><circle cx="136.2" cy="87.0" r="3.2" fill="var(--accent)" /><circle cx="182.5" cy="75.9" r="3.2" fill="var(--accent)" /><circle cx="228.8" cy="91.4" r="3.2" fill="var(--accent)" /><circle cx="275.0" cy="98.0" r="3.2" fill="var(--accent)" /><circle cx="321.2" cy="103.5" r="3.2" fill="var(--accent)" /><circle cx="367.5" cy="84.7" r="3.2" fill="var(--accent)" /><circle cx="413.8" cy="92.5" r="3.2" fill="var(--accent)" /><circle cx="460.0" cy="107.9" r="3.2" fill="var(--accent)" /><circle cx="506.2" cy="115.7" r="3.2" fill="var(--accent)" /><circle cx="552.5" cy="112.4" r="3.2" fill="var(--accent)" /><circle cx="598.8" cy="114.6" r="3.2" fill="var(--accent)" /><circle cx="645.0" cy="127.8" r="3.2" fill="var(--accent)" /><circle cx="691.2" cy="128.9" r="3.2" fill="var(--accent)" /><text x="703.2" y="132.9" class="tick" text-anchor="start" fill="var(--ink)">B157 · SOH 74.7%</text><path d="M90.0,144.4 L136.2,177.5 L182.5,183.1 L228.8,191.9 L275.0,185.3 L321.2,172.0 L367.5,185.3 L413.8,200.7 L460.0,214.0 L506.2,218.4 L552.5,200.7 L598.8,195.2 L645.0,187.5 L691.2,178.6 L737.5,203.0 L783.8,210.7" fill="none" stroke="var(--teal)" stroke-width="2.2"/><circle cx="90.0" cy="144.4" r="3.2" fill="var(--teal)" /><circle cx="136.2" cy="177.5" r="3.2" fill="var(--teal)" /><circle cx="182.5" cy="183.1" r="3.2" fill="var(--teal)" /><circle cx="228.8" cy="191.9" r="3.2" fill="var(--teal)" /><circle cx="275.0" cy="185.3" r="3.2" fill="var(--teal)" /><circle cx="321.2" cy="172.0" r="3.2" fill="var(--teal)" /><circle cx="367.5" cy="185.3" r="3.2" fill="var(--teal)" /><circle cx="413.8" cy="200.7" r="3.2" fill="var(--teal)" /><circle cx="460.0" cy="214.0" r="3.2" fill="var(--teal)" /><circle cx="506.2" cy="218.4" r="3.2" fill="var(--teal)" /><circle cx="552.5" cy="200.7" r="3.2" fill="var(--teal)" /><circle cx="598.8" cy="195.2" r="3.2" fill="var(--teal)" /><circle cx="645.0" cy="187.5" r="3.2" fill="var(--teal)" /><circle cx="691.2" cy="178.6" r="3.2" fill="var(--teal)" /><circle cx="737.5" cy="203.0" r="3.2" fill="var(--teal)" /><circle cx="783.8" cy="210.7" r="3.2" fill="var(--teal)" /><text x="795.8" y="214.7" class="tick" text-anchor="start" fill="var(--ink)">B61 · SOH 85.9%</text><path d="M90.0,173.1 L136.2,230.6 L182.5,256.0 L228.8,272.6 L275.0,278.1 L321.2,270.3 L367.5,277.0 L413.8,278.1 L460.0,257.1 L506.2,260.4 L552.5,272.6 L598.8,278.1 L645.0,280.3 L691.2,280.3 L737.5,286.9 L783.8,305.7 L830.0,315.6" fill="none" stroke="var(--gold)" stroke-width="2.2"/><circle cx="90.0" cy="173.1" r="3.2" fill="var(--gold)" /><circle cx="136.2" cy="230.6" r="3.2" fill="var(--gold)" /><circle cx="182.5" cy="256.0" r="3.2" fill="var(--gold)" /><circle cx="228.8" cy="272.6" r="3.2" fill="var(--gold)" /><circle cx="275.0" cy="278.1" r="3.2" fill="var(--gold)" /><circle cx="321.2" cy="270.3" r="3.2" fill="var(--gold)" /><circle cx="367.5" cy="277.0" r="3.2" fill="var(--gold)" /><circle cx="413.8" cy="278.1" r="3.2" fill="var(--gold)" /><circle cx="460.0" cy="257.1" r="3.2" fill="var(--gold)" /><circle cx="506.2" cy="260.4" r="3.2" fill="var(--gold)" /><circle cx="552.5" cy="272.6" r="3.2" fill="var(--gold)" /><circle cx="598.8" cy="278.1" r="3.2" fill="var(--gold)" /><circle cx="645.0" cy="280.3" r="3.2" fill="var(--gold)" /><circle cx="691.2" cy="280.3" r="3.2" fill="var(--gold)" /><circle cx="737.5" cy="286.9" r="3.2" fill="var(--gold)" /><circle cx="783.8" cy="305.7" r="3.2" fill="var(--gold)" /><circle cx="830.0" cy="315.6" r="3.2" fill="var(--gold)" /><text x="842.0" y="319.6" class="tick" text-anchor="start" fill="var(--ink)">B90 · SOH 95.5%</text></svg>
+    <figcaption><b>图 7 · 真实 R5–SOC 曲线</b>
+      <span>n = 3、单一容量（25 Ah）、单一倍率（0.5C）、单一脉宽（5 s）。这组证据能反证“对称 U 形”，但不能外推到所有体系与频率。</span>
+      <span class="src">数据：l5_soc_high_real.json</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>这直接动摇了论文 §3.5 的物理叙事：如果 U 形不存在，“(SOC−50)² 在 50 % 处为零、向两端对称增大”就只是一个方便的重参数化，而不是对物理的编码。它也解释了为什么在 5–50 % 的真实数据上，抛物线消融只带来 1 %–12 % 的改善——半段里它是单调的，不具备纠偏能力。</p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 06 · 端点法、R₀ 趋势与样本限制</summary>
+    <div class="inner">
+      <h3>抽取正确性</h3>
+      <p>自写的工步层解析器在 SOC 5–50 % 段与官方处理表逐值一致：50 个 U1…U5 端点，最大偏差 <b>0.000 mV</b>。这证明“原始工作簿 → 转折点”的链路没有引入系统误差。</p>
+      <h3>R5 与 R0</h3>
+      <table>
+        <caption>表 9 · 三只电芯的关键读数（R5 / R0，mΩ）</caption>
+        <thead><tr><th>电芯</th><th class="num">SOH</th><th class="num">R5 最低点</th><th class="num">R5 5 % 抬升</th><th class="num">R0 5 %→末点</th></tr></thead>
+        <tbody>
+          <tr><td>B157</td><td class="num">0.747</td><td class="num">70 %</td><td class="num">+15 %</td><td class="num">2.59 → 2.20</td></tr>
+          <tr><td>B61</td><td class="num">0.859</td><td class="num">50 %</td><td class="num">+19 %</td><td class="num">2.30 → 2.08</td></tr>
+          <tr><td>B90</td><td class="num">0.955</td><td class="num">85 %</td><td class="num">+49 %</td><td class="num">1.90 → 1.50</td></tr>
+        </tbody>
+      </table>
+      <p>严格高于 80 % 的 SOC 观测只有一个（B90 的 85 %）。所以“高 SOC 不回升”这句话的统计基础很薄，只能作为反例，不能作为定论。论文若要用 U 形先验，需要更完整的样本。</p>
+      <h3>为什么高 SOC 数据这么少</h3>
+      <p>PulseBat 的 SOC 上限由 SOH 决定：SOH 0.90–0.95 才测到 85 %，0.85–0.90 到 80 %。而官方处理表统一只发布到 50 %。这意味着任何“验证 U 形”的实验都必须回到原始工作簿，且样本天然偏向健康电芯。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 07 -->
+<section class="chapter" id="paths">
+  <div class="sec-head">
+    <div class="sec-no">07 · 提取</div>
+    <h2>阻抗怎么取，能让同一段脉冲的特征差出 48%。</h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">同一只电芯、同一 SOC、同一段 5 秒充电脉冲，只改变「怎么从波形取阻抗」：端点法 vs 逐点拟合法。25 Ah 的 47 个 SOC 档全部配对成功，188 个分量的绝对相对差<b>中位数 25.9 %、均值 47.6 %、最大 127 %</b>。差异集中在虚部。</p>
+    <p>这条结果的含义不是“其中一个方法错了”。波形法的电压残差中位数只有 0.068 mV，端点法也严格穿过官方端点；它们只是对“慢支路”给出了不同的分解。换句话说，<b>阻抗特征本身带有一个由提取流程决定的不确定度</b>，而论文没有报告这个维度。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 320" role="img" aria-label="条形图：两种阻抗提取法在四个分量上的中位相对差，虚部差异最大" xmlns="http://www.w3.org/2000/svg"><line x1="280.0" y1="40.0" x2="280.0" y2="250.0" class="grid" /><text x="280.0" y="276.0" class="tick" text-anchor="middle" >0%</text><line x1="412.5" y1="40.0" x2="412.5" y2="250.0" class="grid" /><text x="412.5" y="276.0" class="tick" text-anchor="middle" >25%</text><line x1="545.0" y1="40.0" x2="545.0" y2="250.0" class="grid" /><text x="545.0" y="276.0" class="tick" text-anchor="middle" >50%</text><line x1="677.5" y1="40.0" x2="677.5" y2="250.0" class="grid" /><text x="677.5" y="276.0" class="tick" text-anchor="middle" >75%</text><line x1="810.0" y1="40.0" x2="810.0" y2="250.0" class="grid" /><text x="810.0" y="276.0" class="tick" text-anchor="middle" >100%</text><line x1="280.0" y1="250.0" x2="810.0" y2="250.0" class="axis" /><text x="264.0" y="77.0" class="tick" text-anchor="end" fill="var(--ink)">Z100′（实部）</text><rect x="280.0" y="58.0" width="13.8" height="28.0" fill="var(--teal)" rx="2"/><text x="302.8" y="77.0" class="val" text-anchor="start" >2.6%</text><text x="948.0" y="77.0" class="note" text-anchor="end" >0.052 mΩ</text><text x="264.0" y="127.0" class="tick" text-anchor="end" fill="var(--ink)">Z100″（虚部）</text><rect x="280.0" y="108.0" width="487.4" height="28.0" fill="var(--accent)" rx="2"/><text x="776.4" y="127.0" class="val" text-anchor="start" >92.0%</text><text x="948.0" y="127.0" class="note" text-anchor="end" >0.036 mΩ</text><text x="264.0" y="177.0" class="tick" text-anchor="end" fill="var(--ink)">Z1′（实部）</text><rect x="280.0" y="158.0" width="64.1" height="28.0" fill="var(--teal)" rx="2"/><text x="353.1" y="177.0" class="val" text-anchor="start" >12.1%</text><text x="948.0" y="177.0" class="note" text-anchor="end" >0.279 mΩ</text><text x="264.0" y="227.0" class="tick" text-anchor="end" fill="var(--ink)">Z1″（虚部）</text><rect x="280.0" y="208.0" width="421.3" height="28.0" fill="var(--accent)" rx="2"/><text x="710.3" y="227.0" class="val" text-anchor="start" >79.5%</text><text x="948.0" y="227.0" class="note" text-anchor="end" >0.055 mΩ</text><text x="280.0" y="310.0" class="note" text-anchor="start" >中位绝对相对差；47 个 SOC 档 × 4 个分量 = 188 个配对值。</text><text x="948.0" y="310.0" class="note" text-anchor="end" >绝对差</text></svg>
+    <figcaption><b>图 8 · 两种取法的分量差</b>
+      <span>Z100′ 中位差只有 2.6 %（0.052 mΩ），Z100″ 却是 92 %（0.036 mΩ）。虚部的基准值小，百分比要连同毫欧差一起读。</span>
+      <span class="src">数据：l8_summary.json · 47 档 / 188 分量</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>这也给 10 Ah 的差距提供了第三条候选解释：也许不是特征“缺信息”，而是特征“取错了”。要把它变成证据，必须用匹配的 10 Ah 原始波形重跑同一划分。这正是下一阶段 P0 的核心。</p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 07 · 配对、拟合质量与符号约定</summary>
+    <div class="inner">
+      <h3>两法定义</h3>
+      <dl class="kv">
+        <dt>端点法</dt><dd>用处理表的 U1…U5，固定 τ₁=20 ms、τ₂=150 s，由两段松弛解 R₁、R₂。</dd>
+        <dt>波形法</dt><dd>只拟合 501 点充电段（5.000 s），两条时间常数参与自由拟合；电流符号按论文“放电为正”传 −12.5 A。</dd>
+        <dt>共同点</dt><dd>同一 U1 作为初值、同一复阻抗公式、同一 100 Hz / 1 Hz 选点。</dd>
+      </dl>
+      <h3>质检</h3>
+      <ul>
+        <li>每档充电段 501 点、5.000 s、间隔 10 ms、静置 75.000 s；实测电流 12.4836–12.5098 A。</li>
+        <li>原始段与工步表 U1…U5 的最大电压差 0.1 / 0.1 / 0.1 / 0.1 / 0.2 mV。</li>
+        <li>188 次拟合全部返回有限、符号合规的参数；所选解无参数贴近边界（1 % 以内）。</li>
+        <li>所选解电压 RMSE 中位数 0.068 mV、最大 0.114 mV；四次不同初值的特征分歧 &lt; 0.00006 %。</li>
+      </ul>
+      <h3>为什么不能直接下结论</h3>
+      <p>这次只在 25 Ah 上做。10 Ah 的失败可能与容量、历史工况、SOC 覆盖都有关。而且“端点法”用的是固定 τ，这正是论文的做法；如果论文实际做了逐点拟合，那么论文的 LMO 数字本来就可能与我方不同。这个可能性必须在论文里写明。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 08 -->
+<section class="chapter" id="figure">
+  <div class="sec-head">
+    <div class="sec-no">08 · 图证</div>
+    <h2>论文的图，替不了论文的表。<br><span class="light">但它也没有反过来证明表是错的。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">论文图 5.1(a) 的图题印着 RMSE / MAE = 3.24 / 2.37，与表 5.1 相同。我从 PDF 里抽出原始 JPEG，定标后量取<b>16 个能单独分辨的散点</b>，算出 <b>6.13 / 5.17</b>。但 5 个粘连区域占了 68.4 % 的有色像素，整图每个点的坐标和重复次数无法从 JPEG 恢复。</p>
+    <p>因此结论只能是「<b>整图无法判定</b>」。16 个点代表可分辨子集，不是全图；把它当作“论文造假”的证据是不成立的，把它当作“图与表一致”的证据同样不成立。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 900 560" role="img" aria-label="散点图：从论文图 5.1(a) 量取的 16 个点，多数位于对角线上方" xmlns="http://www.w3.org/2000/svg"><line x1="90.0" y1="441.8" x2="771.8" y2="60.0" class="zero" stroke="var(--accent)" opacity="0.3"/><line x1="158.2" y1="480.0" x2="840.0" y2="98.2" class="zero" stroke="var(--accent)" opacity="0.3"/><text x="199.1" y="342.5" class="note" text-anchor="start" fill="var(--faint)">±5 pp</text><line x1="158.2" y1="60.0" x2="158.2" y2="480.0" class="grid" /><line x1="90.0" y1="441.8" x2="840.0" y2="441.8" class="grid" /><text x="158.2" y="510.0" class="tick" text-anchor="middle" >0.5</text><text x="78.0" y="445.8" class="tick" text-anchor="end" >0.5</text><line x1="294.5" y1="60.0" x2="294.5" y2="480.0" class="grid" /><line x1="90.0" y1="365.5" x2="840.0" y2="365.5" class="grid" /><text x="294.5" y="510.0" class="tick" text-anchor="middle" >0.6</text><text x="78.0" y="369.5" class="tick" text-anchor="end" >0.6</text><line x1="430.9" y1="60.0" x2="430.9" y2="480.0" class="grid" /><line x1="90.0" y1="289.1" x2="840.0" y2="289.1" class="grid" /><text x="430.9" y="510.0" class="tick" text-anchor="middle" >0.7</text><text x="78.0" y="293.1" class="tick" text-anchor="end" >0.7</text><line x1="567.3" y1="60.0" x2="567.3" y2="480.0" class="grid" /><line x1="90.0" y1="212.7" x2="840.0" y2="212.7" class="grid" /><text x="567.3" y="510.0" class="tick" text-anchor="middle" >0.8</text><text x="78.0" y="216.7" class="tick" text-anchor="end" >0.8</text><line x1="703.6" y1="60.0" x2="703.6" y2="480.0" class="grid" /><line x1="90.0" y1="136.4" x2="840.0" y2="136.4" class="grid" /><text x="703.6" y="510.0" class="tick" text-anchor="middle" >0.9</text><text x="78.0" y="140.4" class="tick" text-anchor="end" >0.9</text><line x1="840.0" y1="60.0" x2="840.0" y2="480.0" class="grid" /><line x1="90.0" y1="60.0" x2="840.0" y2="60.0" class="grid" /><text x="840.0" y="510.0" class="tick" text-anchor="middle" >1.0</text><text x="78.0" y="64.0" class="tick" text-anchor="end" >1.0</text><line x1="90.0" y1="480.0" x2="840.0" y2="480.0" class="axis" /><line x1="90.0" y1="480.0" x2="90.0" y2="60.0" class="axis" /><line x1="90.0" y1="480.0" x2="840.0" y2="60.0" class="zero" /><text x="744.5" y="166.9" class="note" text-anchor="start" fill="var(--faint)">y = x</text><circle cx="183.7" cy="360.7" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="206.9" cy="317.8" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="232.8" cy="381.8" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="251.2" cy="369.7" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="260.4" cy="349.2" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="274.6" cy="371.0" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="349.0" cy="356.9" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="364.3" cy="300.8" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="455.7" cy="210.1" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="471.1" cy="311.8" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="506.6" cy="219.5" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="515.9" cy="320.3" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="573.7" cy="161.3" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="577.9" cy="215.0" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="693.2" cy="102.4" r="6" fill="var(--accent)" opacity="0.78"/><circle cx="770.2" cy="128.5" r="6" fill="var(--accent)" opacity="0.78"/><text x="90.0" y="30.0" class="ttl" text-anchor="start" >图 5.1(a) 的 16 个可分辨标记</text><text x="840.0" y="30.0" class="ttl" text-anchor="end" fill="var(--accent)">RMSE 6.13 · MAE 5.17</text><text x="90.0" y="544.0" class="note" text-anchor="start" >横轴：真实 SOH；纵轴：图上的预测 SOH。印刷值为 3.24 / 2.37。</text></svg>
+    <figcaption><b>图 9 · 从图 5.1(a) 反推的 16 个点</b>
+      <span>多数点在对角线上方（有符号误差中位数 +2.99 pp）；低 SOH 区被系统性高估。虚线为 ±5 pp。</span>
+      <span class="src">数据：l7_fig51_points.csv · 定标残差 &lt; 1 px</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>一个有意思的自洽性检查：若假设整图恰好 95 行、16 个标记各对应一行，剩下 79 行的 RMSE 只需约 2.24、MAE 约 1.80，就能把全图拉到 3.24 / 2.37。这只是一种<b>可能的误差分配</b>，不是证据。它说明“图与表不一致”与“图与表一致”都能被现有像素容纳。</p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 08 · 定标、色差筛选与无法解析的部分</summary>
+    <div class="inner">
+      <h3>定标</h3>
+      <p>横轴刻度像素 x = 116 / 230 / 345 / 460 对应 SOH 0.4 / 0.6 / 0.8 / 1.0，拟合残差 RMS 0.274 px、最大 0.400 px；纵轴 y = 360 / 279 / 198 / 117，残差 &lt; 0.001 px。横轴约 0.174 pp/px，纵轴约 0.247 pp/px。</p>
+      <h3>取点</h3>
+      <p>按紫色色差筛选、排除图例、8 邻接连通域，得到 21 个区域。16 个面积 ≤ 85 px、宽高符合孤立标记；5 个区域过大或过长，最大 940 px。改变色差阈值（22 / 30）时 16 点 RMSE 仍在 6.12–6.14。</p>
+      <h3>无法解析的部分</h3>
+      <p>5 个粘连区合计占筛选后有色像素 68.4 %，无法知道每个区里叠了多少个点、每个点代表多少行。原图的 JPEG 压缩、抗锯齿和标记重叠共同造成这个上限；这不是脚本参数能绕过的。</p>
+      <p class="small">本页不展示论文原图裁片（版权）；<code>repro/exp_l7_fig51_digitize.py</code> 可在你自有的 PDF 上重建全部点位。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 09 -->
+<section class="chapter" id="verdict">
+  <div class="sec-head">
+    <div class="sec-no">09 · 判定</div>
+    <h2>能带走的是机制与协议，<span class="light">不是那三个小数。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">如果把这份复现压缩成一句可执行的话：<b>这套方法可以作为 NMC / LFP 的基线；在 LMO 上必须先解决 SOC–SOH 缠绕；跨容量部署前必须用 LOCO 自证，而不是 LOBO。</b></p>
+    <p>论文最扎实的部分是 LOBO 协议和容量归一化的第一性原理动机；最脆弱的部分是把“4 个频域特征”当作 4 个独立物理通道，以及用对称抛物线去表达一个不对称的 SOC 依赖。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 330" role="img" aria-label="三层证据阶梯：合成验证、真实处理表、模型生成机制验证" xmlns="http://www.w3.org/2000/svg"><rect x="90.0" y="50.0" width="780.0" height="62.0" fill="var(--card)" stroke="var(--rule)" rx="3"/><rect x="90.0" y="50.0" width="6.0" height="62.0" fill="var(--gold)" /><text x="112.0" y="77.0" class="ttl" text-anchor="start" >L1</text><text x="160.0" y="77.0" class="tick" text-anchor="start" fill="var(--ink)">合成波形，已知真值</text><text x="160.0" y="98.0" class="note" text-anchor="start" >只证明算法自洽，不证明数据</text><rect x="135.0" y="138.0" width="690.0" height="62.0" fill="var(--card)" stroke="var(--rule)" rx="3"/><rect x="135.0" y="138.0" width="6.0" height="62.0" fill="var(--teal)" /><text x="157.0" y="165.0" class="ttl" text-anchor="start" >L2</text><text x="205.0" y="165.0" class="tick" text-anchor="start" fill="var(--ink)">真实 PulseBat 处理表</text><text x="205.0" y="186.0" class="note" text-anchor="start" >能对账 Table 5.1 / 跨容量 / SOC 形状</text><rect x="180.0" y="226.0" width="600.0" height="62.0" fill="var(--card)" stroke="var(--rule)" rx="3"/><rect x="180.0" y="226.0" width="6.0" height="62.0" fill="var(--faint)" /><text x="202.0" y="253.0" class="ttl" text-anchor="start" >L3</text><text x="250.0" y="253.0" class="tick" text-anchor="start" fill="var(--ink)">模型生成数据</text><text x="250.0" y="274.0" class="note" text-anchor="start" >只证明机制方向，幅度不可引用</text><text x="90.0" y="318.0" class="note" text-anchor="start" >越往下越接近论文的原始条件；越往上越能独立重算。</text></svg>
+    <figcaption><b>图 10 · 证据的层级</b>
+      <span>同一句结论，来自 L1 与来自 L2，分量完全不同；本简报对每一条都标注了来源层级。</span>
+      <span class="src">方法：见 docs/复现报告.md §2.3</span>
+    </figcaption>
+  </figure>
+
+  <details class="evidence" open>
+    <summary>判定表 · 九条声称的逐项结论</summary>
+    <div class="inner">
+      <table>
+        <caption>表 10 · 论文声称 vs 本次复现（严格 21 列，另有标注除外）</caption>
+        <thead><tr><th>论文声称</th><th>本次复现</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>NMC 21 Ah：2.08 / 1.42</td><td>2.89 / 2.11</td><td class="warn">同量级，偏慢 0.81 pp</td></tr>
+          <tr><td>LFP 35 Ah：3.90 / 3.15</td><td>4.46 / 3.51</td><td class="warn">同量级，偏慢 0.56 pp</td></tr>
+          <tr><td>LMO 10 Ah：3.24 / 2.37</td><td>7.34 / 5.87；单 SOC 或 +U1 后 2.63–3.61</td><td class="bad">未复现，但差距可被协议或特征解释</td></tr>
+          <tr><td>跨容量混合：6.26 / 4.85</td><td>10.14 / 7.65</td><td class="bad">未复现</td></tr>
+          <tr><td>SOC 消融：−12 %～−47 %</td><td>合成：−13 %～−19 %；真实半段：−1 %～−12 %</td><td class="warn">方向复现，幅度未复现</td></tr>
+          <tr><td>权重符号：阻抗负、抛物线正</td><td>合成数据符号正确；真实数据不稳定</td><td class="warn">部分复现</td></tr>
+          <tr><td>4 个频域特征、4 个自由度</td><td>数值秩 3、有效维度 2–3；σ4 为构造性零</td><td class="bad">结构性偏差</td></tr>
+          <tr><td>5 参数可从单段脉冲辨识</td><td>仅 5 s 脉冲时 R₂ 误差 59.9 %</td><td class="bad">不可辨识</td></tr>
+          <tr><td>Fig 5.1：3.24 / 2.37</td><td>16 个可分辨点 6.13 / 5.17；整图无法判定</td><td class="warn">无法判定</td></tr>
+        </tbody>
+      </table>
+      <p>判定规则：差 ≤ 1 pp 记为“同量级”；差 &gt; 2 pp 或机制方向相反记为“未复现”；证据不足以下结论的记为“无法判定”。这套规则写在前面，避免事后挑标准。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="chapter" id="plan">
+  <div class="sec-head">
+    <div class="sec-no">10 · 计划</div>
+    <h2>下一步只有一个目标：<br>把「信息缺口」从解释变成可测量的配对差。</h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">现在的结论仍然依赖两个未验证的假设：U1 的增益是不是协议泄漏？7.34 的差距里有多少来自波形提取？两者都能用同一类实验回答：<b>固定电芯、固定 SOC、只换一个变量，测 ΔRMSE</b>。工作可以拆成三条互相依赖的线，最后汇成可复现的交付。</p>
+  </div>
+
+  <figure class="wide">
+    <svg class="chart" viewBox="0 0 960 470" role="img" aria-label="下一步的三条工作线：数据配对、特征去泄漏、评估与决策图，最终汇成可复现包" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker></defs><line x1="30.0" y1="60.0" x2="78.0" y2="60.0" class="axis" stroke="var(--accent)" stroke-width="3"/><text x="30.0" y="82.0" class="ttl" text-anchor="start" >数据线</text><rect x="110.0" y="52.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="110.0" y="52.0" width="4.0" height="64.0" fill="var(--accent)" /><text x="126.0" y="78.0" class="ttl" text-anchor="start" >10 Ah 原始波形</text><text x="126.0" y="99.0" class="note" text-anchor="start" >9 只预选 · QC 501 点 / 5 s</text><line x1="346.0" y1="84.0" x2="368.0" y2="84.0" class="arrow" marker-end="url(#ar2)"/><rect x="370.0" y="52.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="370.0" y="52.0" width="4.0" height="64.0" fill="var(--accent)" /><text x="386.0" y="78.0" class="ttl" text-anchor="start" >配对检验</text><text x="386.0" y="99.0" class="note" text-anchor="start" >同一电芯 · 同一 SOC · 只换提取</text><line x1="606.0" y1="84.0" x2="628.0" y2="84.0" class="arrow" marker-end="url(#ar2)"/><rect x="630.0" y="52.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="630.0" y="52.0" width="4.0" height="64.0" fill="var(--accent)" /><text x="646.0" y="78.0" class="ttl" text-anchor="start" >归因 ΔRMSE</text><text x="646.0" y="99.0" class="note" text-anchor="start" >端点法 vs 波形法</text><line x1="860.0" y1="84.0" x2="884.0" y2="84.0" class="arrow" stroke="var(--faint)"/><line x1="884.0" y1="84.0" x2="884.0" y2="358.0" class="arrow" stroke="var(--faint)"/><line x1="30.0" y1="160.0" x2="78.0" y2="160.0" class="axis" stroke="var(--teal)" stroke-width="3"/><text x="30.0" y="182.0" class="ttl" text-anchor="start" >特征线</text><rect x="110.0" y="152.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="110.0" y="152.0" width="4.0" height="64.0" fill="var(--teal)" /><text x="126.0" y="178.0" class="ttl" text-anchor="start" >U1 去泄漏</text><text x="126.0" y="199.0" class="note" text-anchor="start" >按真实可用容量重标定 SOC</text><line x1="346.0" y1="184.0" x2="368.0" y2="184.0" class="arrow" marker-end="url(#ar2)"/><rect x="370.0" y="152.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="370.0" y="152.0" width="4.0" height="64.0" fill="var(--teal)" /><text x="386.0" y="178.0" class="ttl" text-anchor="start" >增益是否保留</text><text x="386.0" y="199.0" class="note" text-anchor="start" >SOC 已知 / 未知两种设定</text><line x1="606.0" y1="184.0" x2="628.0" y2="184.0" class="arrow" marker-end="url(#ar2)"/><rect x="630.0" y="152.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="630.0" y="152.0" width="4.0" height="64.0" fill="var(--teal)" /><text x="646.0" y="178.0" class="ttl" text-anchor="start" >特征方案</text><text x="646.0" y="199.0" class="note" text-anchor="start" >可部署 / 仅协议校准</text><line x1="860.0" y1="184.0" x2="884.0" y2="184.0" class="arrow" stroke="var(--faint)"/><line x1="884.0" y1="184.0" x2="884.0" y2="358.0" class="arrow" stroke="var(--faint)"/><line x1="30.0" y1="260.0" x2="78.0" y2="260.0" class="axis" stroke="var(--gold)" stroke-width="3"/><text x="30.0" y="282.0" class="ttl" text-anchor="start" >评估线</text><rect x="110.0" y="252.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="110.0" y="252.0" width="4.0" height="64.0" fill="var(--gold)" /><text x="126.0" y="278.0" class="ttl" text-anchor="start" >统一 benchmark</text><text x="126.0" y="299.0" class="note" text-anchor="start" >3 类方法 · 同一划分与指标</text><line x1="346.0" y1="284.0" x2="368.0" y2="284.0" class="arrow" marker-end="url(#ar2)"/><rect x="370.0" y="252.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="370.0" y="252.0" width="4.0" height="64.0" fill="var(--gold)" /><text x="386.0" y="278.0" class="ttl" text-anchor="start" >分选代价层</text><text x="386.0" y="299.0" class="note" text-anchor="start" >漏检 / 误检 / 阈值</text><line x1="606.0" y1="284.0" x2="628.0" y2="284.0" class="arrow" marker-end="url(#ar2)"/><rect x="630.0" y="252.0" width="230.0" height="64.0" fill="var(--card)" stroke="var(--rule)" stroke-width="1" rx="3"/><rect x="630.0" y="252.0" width="4.0" height="64.0" fill="var(--gold)" /><text x="646.0" y="278.0" class="ttl" text-anchor="start" >决策图</text><text x="646.0" y="299.0" class="note" text-anchor="start" >什么时候用脉冲阻抗</text><line x1="860.0" y1="284.0" x2="884.0" y2="284.0" class="arrow" stroke="var(--faint)"/><line x1="884.0" y1="284.0" x2="884.0" y2="358.0" class="arrow" stroke="var(--faint)"/><line x1="884.0" y1="358.0" x2="747.0" y2="358.0" class="arrow" stroke="var(--faint)"/><line x1="747.0" y1="358.0" x2="747.0" y2="380.0" class="arrow" marker-end="url(#ar2)"/><rect x="630.0" y="382.0" width="230.0" height="52.0" fill="var(--ink)" rx="3"/><text x="745.0" y="414.0" class="ttl" text-anchor="middle" style="fill:var(--paper)">可复现包 + 报告</text><text x="30.0" y="462.0" class="note" text-anchor="start" >优先顺序：数据 → 特征 → 评估；任何一环失败，都如实报告缺口，不猜结论。</text></svg>
+    <figcaption><b>图 11 · 下一步的三条工作线</b>
+      <span>不排日历，只排依赖：数据线决定归因，特征线决定 OCV 解释是否成立，评估线决定结论能否用于分选。</span>
+      <span class="src">方法：见 docs/复现报告.md §2.3</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>数据线 · 10 Ah 波形配对</h3>
+    <ul>
+      <li><b>取数：</b>9 只预选电芯（低 / 中 / 高 SOH 各 3 只），覆盖 5–50 % SOC。路径按优先级：换网络直连 → 作者 / TBSI 提供 → 公开镜像。验收：≥ 6 只通过 QC（501 点、5.000 s、10 ms、端点差 &lt; 2 mV）。</li>
+      <li><b>配对：</b>同一电芯、同一 SOC，只换阻抗提取流程（端点法 vs 波形法）。主指标 ΔRMSE，另报固定 α 与折内调参两种设置。</li>
+      <li><b>冻结配置：</b>21 列、SOC 范围、折、α 网格、KDE 带宽写进配置并生成逐行预测，报告可由预测独立复算。</li>
+      <li><b>放弃条件：</b>若始终拿不到 ≥ 3 只可用电芯，则交付“试点审计 + 数据缺口清单”，把 10 Ah 归因明确标为未完成，不硬编故事。</li>
+    </ul>
+    <h3>特征线 · 去泄漏与代价层</h3>
+    <ul>
+      <li><b>OCV 去泄漏：</b>按真实可用容量重标定 SOC，在“SOC 已知 / 未知”两种设定下重测 U1 增益。若重标定后增益消失，U1 只是协议伪影；若保留，才是可部署特征。</li>
+      <li><b>分选代价：</b>把 SOH &lt; 80 % 判为“不可用”，做混淆矩阵与阈值扫描，报告漏检率、误检率与单位成本。回答“2–7 pp 的误差在产线上值多少钱”。</li>
+      <li><b>产出：</b>一页“什么时候该用脉冲阻抗、什么时候该老实做容量标定”的判定图。</li>
+    </ul>
+    <h3>评估线 · benchmark 与决策图</h3>
+    <p>把比较对象从“一个论文”扩到“一类方法”：脉冲阻抗、EIS 特征、IC/DV 曲线、简单数据驱动基线。关键不是多跑几个模型，而是<b>同一数据、同一划分、同一代价口径</b>。这一步的产出是统一 benchmark 表与方法选择决策图。</p>
+    <h3>交付 · 可复现包与成文</h3>
+    <p>把三条线的结果固定成报告、benchmark 表、决策图与可复现包。复现包要能让评审在 15 分钟内跑出 Table 5.1 的 21 列版本；所有“未完成”的归因要显式列出。</p>
+  </div>
+
+  <details class="evidence">
+    <summary>证据与细节 10 · 判定标准、风险与“什么会改变我的结论”</summary>
+    <div class="inner">
+      <h3>验收标准</h3>
+      <table>
+        <caption>表 11 · 下一阶段的通过 / 失败条件</caption>
+        <thead><tr><th>实验</th><th>通过</th><th>失败（要如实报告）</th></tr></thead>
+        <tbody>
+          <tr><td>10 Ah 配对</td><td>≥ 6 只电芯、QC 全过；给出 ΔRMSE 与电芯级 bootstrap 区间</td><td>&lt; 3 只可用；或波形法无法稳定收敛</td></tr>
+          <tr><td>U1 去泄漏</td><td>重标定后增益仍 ≥ 1 pp</td><td>增益 &lt; 0.5 pp → 降级为“协议特定校准”</td></tr>
+          <tr><td>代价层</td><td>给出漏检 / 误检曲线与一个可解释的阈值</td><td>样本不足 → 只做敏感性分析</td></tr>
+          <tr><td>benchmark</td><td>3 类以上方法、同一划分、同一指标</td><td>时间不足 → 保 2 类 + 决策图</td></tr>
+        </tbody>
+      </table>
+
+      <h3>风险</h3>
+      <ul>
+        <li><b>数据仍拿不到：</b>Zenodo 403 已持续；备选是作者特征表、TBSI 联系、镜像。拿不到就把“波形提取贡献”标为未测量，不猜。</li>
+        <li><b>U1 是协议伪影：</b>这是当前最可能的替代解释。去泄漏实验就是为它设计的；若成立，就把 OCV 写成“SOC 已知时的校准项”，不写成通用 SOH 特征。</li>
+        <li><b>范围过大：</b>优先级是 配对 &gt; 去泄漏 &gt; 代价层 &gt; 多方法扩展；后两项可压缩，前两项不可。</li>
+      </ul>
+
+      <h3>什么会改变结论</h3>
+      <ol>
+        <li>作者提供 21 列特征表或逐折预测，LMO 能到 3.24 → 说明本复现的特征提取有错，先修提取再看模型。</li>
+        <li>10 Ah 配对显示波形法把 7.34 降到 3.2 左右 → 差距主要归因于提取流程，OCV 解释降级。</li>
+        <li>去泄漏后 U1 增益消失 → OCV 解释降级为协议伪影，论文的 4 特征叙事反而更可信。</li>
+        <li>更完整的 SOC 5–90 % 数据显示对称 U 形 → 当前“U 形不成立”的结论被推翻，需要重写第 06 节。</li>
+      </ol>
+      <p class="small">这四条写在这里，是为了让后续工作可以被证伪，而不是为了给现有结论找补。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ appendix -->
+<section class="chapter" id="reproduce">
+  <div class="sec-head">
+    <div class="sec-no">附 · 复现</div>
+    <h2>所有数字都能在本地重跑。<span class="light">核心流程不需要原始波形。</span></h2>
+  </div>
+
+  <div class="prose">
+    <p class="lede">仓库自带 6 个 PulseBat 处理表（1.7 MB）。克隆后装四个包，就能在单核上重跑 Table 5.1 的 21 列版本、跨容量、SOC 消融与全部图。需要论文 PDF 或 100 Hz 原始工作簿的步骤会被跳过而不是报错。</p>
+  </div>
+
+  <div class="prose">
+<pre><code>python -m pip install -r requirements.txt
+
+python repro/run_all.py --list    # 看步骤与依赖
+python repro/run_all.py           # 跑全部可用步骤（约 10–15 分钟）
+python repro/run_all.py L1        # 只跑某一节
+
+# 单文件教学版：NMC 21 Ah，28 列
+python repro/minimal_example.py
+# LOBO-CV  RMSE = 2.29 %   MAE = 1.70 %</code></pre>
+    <p>目视检查产物：<code>repro/out/table51_paper21.csv</code>、<code>l2_protocol_audit.json</code>、<code>l4_cross_capacity_real.json</code>、<code>figures/fig2b_table51_paper21.png</code>。本页的 12 张 SVG 由 <code>tools/build_briefing.py</code> 从这些 JSON/CSV 重新生成：</p>
+<pre><code>python tools/build_briefing.py</code></pre>
+  </div>
+
+  <details class="evidence">
+    <summary>环境、目录与数据获取</summary>
+    <div class="inner">
+      <h3>环境</h3>
+      <ul>
+        <li>Python ≥ 3.10；<code>numpy / pandas / openpyxl / Pillow</code>，无 scipy / sklearn / matplotlib。</li>
+        <li>Windows / Linux / macOS 均可；绘图层会自动寻找系统字体，找不到则退回 Pillow 默认字体。</li>
+        <li>单核约 10–15 分钟；瓶颈是 LOBO 的内层调参与三张对角线图。</li>
+      </ul>
+      <h3>数据</h3>
+      <p>处理表随仓库分发（SHA-256 见 <code>data/README.md</code>）。原始 6–7 GB 压缩包在 Zenodo（DOI 10.5281/zenodo.13360631），用 <code>repro/tools/remotezip.py</code> 按 byte range 抽取，不必整包下载。论文 PDF 与 <code>paper_clean.txt</code> 因版权不入库。</p>
+      <h3>复现的边界</h3>
+      <ul>
+        <li>真实处理表只有 5 个转折点 → 时间常数取先验（20 ms / 150 s），L1 已量化代价。</li>
+        <li>跨容量与 SOC 消融原本用合成数据；25/26 Ah 与 SOC &gt; 50 % 后来用真实数据改写。</li>
+        <li>10 Ah 原始波形仍缺；10 Ah 的波形归因是“未完成”，不是“已证明”。</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ sources -->
+<section class="chapter" id="sources" style="border-top:2px solid var(--ink)">
+  <div class="sec-head">
+    <div class="sec-no">出处</div>
+    <h2>数据、论文与结果文件。</h2>
+  </div>
+  <div class="sources">
+    <ol>
+      <li>Tang Guodong, <i>Comprehensive analysis of second-life battery testing and sorting approaches</i>, NUS Suzhou, 2026（学位论文；本仓库不复制原文，见 <a href="docs/论文原文说明.md">论文原文说明</a>）。</li>
+      <li>Tao S. et al., <i>PulseBat: A field-accessible dataset for second-life battery diagnostics from realistic histories using multidimensional rapid pulse test</i>, arXiv:2502.16848 (2025). <a href="https://arxiv.org/abs/2502.16848">arxiv.org/abs/2502.16848</a></li>
+      <li>Tao S. et al., <i>Generative learning assisted state-of-health estimation for sustainable battery recycling with random retirement conditions</i>, Nature Communications (2024). <a href="https://doi.org/10.1038/s41467-024-54454-0">doi:10.1038/s41467-024-54454-0</a></li>
+      <li>PulseBat 数据：<a href="https://doi.org/10.5281/zenodo.13360631">doi:10.5281/zenodo.13360631</a>（CC BY 4.0）；代码与处理表：<a href="https://github.com/terencetaothucb/Pulse-Voltage-Response-Generation">github.com/terencetaothucb/Pulse-Voltage-Response-Generation</a>（MIT）。</li>
+      <li>本页图的数据文件（相对仓库根目录）：<code>repro/out/table51_paper21.csv</code>、<code>l2_protocol_audit.json</code>、<code>l4_cross_capacity_real.json</code>、<code>l5_soc_high_real.json</code>、<code>l7_fig51_points.csv</code>、<code>l7_fig51_summary.json</code>、<code>l8_summary.json</code>。</li>
+      <li>结果与审计文档：<a href="docs/复现报告.md">docs/复现报告.md</a>、<a href="docs/复现报告_勘误.md">docs/复现报告_勘误.md</a>、<a href="docs/复现报告_补充_Zenodo真实数据.md">docs/复现报告_补充_Zenodo真实数据.md</a>、<a href="docs/结论卡_两项验证.md">docs/结论卡_两项验证.md</a>；数据获取见 <a href="data/README.md">data/README.md</a>。</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h4>这份简报</h4>
+        <p>独立复现项目<br>2026-12 · 第一版<br>复现、代码、图与文字：项目作者</p>
+      </div>
+      <div>
+        <h4>怎么做的</h4>
+        <p>numpy / pandas / openpyxl / Pillow<br>图表为手写 SVG，由 <code>tools/build_briefing.py</code> 从实验输出生成。<br>单文件、零外部字体与脚本。</p>
+      </div>
+      <div>
+        <h4>边界</h4>
+        <p>“未复现”指在本仓库所用数据与协议下的判定，不等于原作者错误。所有引用以论文与公开数据为准；无法验证的地方已标注为假设。</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Print-friendly: open every <details> while printing, then restore.
+(function () {
+  var opened = [];
+  window.addEventListener('beforeprint', function () {
+    opened = [];
+    document.querySelectorAll('details:not([open])').forEach(function (d) {
+      d.open = true; opened.push(d);
+    });
+  });
+  window.addEventListener('afterprint', function () {
+    opened.forEach(function (d) { d.open = false; });
+    opened = [];
+  });
+})();
+</script>
+</body>
+</html>

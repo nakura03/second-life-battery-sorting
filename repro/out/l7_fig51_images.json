@@ -1,0 +1,165 @@
+{
+  "pdf_sha256": "4af4bf27eb83794433e10c8efb12f788f4634848bbb5140c5f1655f2b534d395",
+  "images": [
+    {
+      "object": 30,
+      "width": 996,
+      "height": 199,
+      "filter": "FlateDecode",
+      "stream_bytes": 35237,
+      "file": "obj30.png",
+      "pages": [
+        1
+      ]
+    },
+    {
+      "object": 195,
+      "width": 1177,
+      "height": 460,
+      "filter": "FlateDecode",
+      "stream_bytes": 47913,
+      "file": "obj195.png",
+      "pages": [
+        10
+      ]
+    },
+    {
+      "object": 196,
+      "width": 1177,
+      "height": 460,
+      "filter": "FlateDecode",
+      "stream_bytes": 38104,
+      "file": "obj196.png",
+      "pages": [
+        10
+      ],
+      "soft_mask_for": 195
+    },
+    {
+      "object": 200,
+      "width": 783,
+      "height": 1982,
+      "filter": "FlateDecode",
+      "stream_bytes": 121076,
+      "file": "obj200.png",
+      "pages": [
+        13
+      ]
+    },
+    {
+      "object": 225,
+      "width": 525,
+      "height": 393,
+      "filter": "DCTDecode",
+      "stream_bytes": 25130,
+      "file": "obj225.jpg",
+      "pages": [
+        24
+      ]
+    },
+    {
+      "object": 226,
+      "width": 524,
+      "height": 393,
+      "filter": "DCTDecode",
+      "stream_bytes": 32770,
+      "file": "obj226.jpg",
+      "pages": [
+        24
+      ]
+    },
+    {
+      "object": 227,
+      "width": 672,
+      "height": 377,
+      "filter": "DCTDecode",
+      "stream_bytes": 51476,
+      "file": "obj227.jpg",
+      "pages": [
+        24
+      ]
+    },
+    {
+      "object": 259,
+      "width": 680,
+      "height": 1268,
+      "filter": "FlateDecode",
+      "stream_bytes": 65439,
+      "file": "obj259.png",
+      "pages": [
+        40
+      ]
+    },
+    {
+      "object": 274,
+      "width": 579,
+      "height": 450,
+      "filter": "DCTDecode",
+      "stream_bytes": 21432,
+      "file": "obj274.jpg",
+      "pages": [
+        51
+      ]
+    },
+    {
+      "object": 275,
+      "width": 505,
+      "height": 393,
+      "filter": "FlateDecode",
+      "stream_bytes": 37033,
+      "file": "obj275.png",
+      "pages": [
+        51
+      ]
+    },
+    {
+      "object": 277,
+      "width": 523,
+      "height": 406,
+      "filter": "DCTDecode",
+      "stream_bytes": 21761,
+      "file": "obj277.jpg",
+      "pages": [
+        52
+      ]
+    },
+    {
+      "object": 284,
+      "width": 900,
+      "height": 700,
+      "filter": "FlateDecode",
+      "stream_bytes": 85212,
+      "file": "obj284.png",
+      "pages": [
+        56
+      ]
+    },
+    {
+      "object": 289,
+      "width": 862,
+      "height": 470,
+      "filter": "FlateDecode",
+      "stream_bytes": 55646,
+      "file": "obj289.png",
+      "pages": [
+        58
+      ]
+    },
+    {
+      "object": 294,
+      "width": 1190,
+      "height": 521,
+      "filter": "FlateDecode",
+      "stream_bytes": 181786,
+      "file": "obj294.png",
+      "pages": [
+        61
+      ]
+    }
+  ],
+  "figure_panels": {
+    "a": 274,
+    "b": 275,
+    "c": 277
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "scope": "10 Ah turning points only; illustrative priors from separate 25 Ah pilot, not a raw-waveform evaluation.",
+  "n_cells": 95,
+  "n_samples": 950,
+  "25ah_n_fits_soc_5_to_50": 30,
+  "25ah_tau_quartiles_seconds": [
+    [
+      0.08448177127094843,
+      4.468836935163655
+    ],
+    [
+      0.10690906402989798,
+      4.723002611224568
+    ],
+    [
+      0.17653102468106655,
+      5.482772374975366
+    ]
+  ],
+  "results": [
+    {
+      "configuration": "existing_20ms_150s",
+      "tau_seconds": [
+        0.02,
+        150.0
+      ],
+      "rmse_pp": 7.337513105277521,
+      "mae_pp": 5.872404798352042,
+      "r1_at_floor_count": 0,
+      "r2_at_floor_count": 0
+    },
+    {
+      "configuration": "replace_fast_tau_only",
+      "tau_seconds": [
+        0.10690906402989798,
+        150.0
+      ],
+      "rmse_pp": 7.303344130863841,
+      "mae_pp": 5.857011471437929,
+      "r1_at_floor_count": 0,
+      "r2_at_floor_count": 0
+    },
+    {
+      "configuration": "replace_both_taus",
+      "tau_seconds": [
+        0.10690906402989798,
+        4.723002611224568
+      ],
+      "rmse_pp": 8.882586047431356,
+      "mae_pp": 7.259498087038228,
+      "r1_at_floor_count": 950,
+      "r2_at_floor_count": 0
+    }
+  ],
+  "selected_nine_baseline": {
+    "n_cells": 9,
+    "n_rows": 90,
+    "rmse_pp": 8.618261853320526,
+    "mae_pp": 6.838561862505271
+  }
+}

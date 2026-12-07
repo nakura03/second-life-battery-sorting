@@ -1,0 +1,654 @@
+{
+  "experiment": "L9 10 Ah paired SOH",
+  "config": {
+    "capacity_ah": 10,
+    "processed_table": "data\\pulsebat\\LMO_10Ah_W_5000.xlsx",
+    "input_dir": "data\\raw",
+    "soc_levels": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50
+    ],
+    "allow_partial": false,
+    "seed": 0,
+    "inner_folds_target": 4,
+    "alpha_grid": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "pulse": "0.5C charge, 5 A, 5 s; sign passed to fit is negative",
+    "feature_paths": {
+      "turnpoint": "workstep U1..U5; includes 75 s rest endpoints; fixed taus",
+      "waveform": "charge-only voltage trace; same fixed workstep U1; fitted taus"
+    },
+    "turnpoint_tau_s": [
+      0.02,
+      150.0
+    ],
+    "starts_r0_r1_tau1_r2_tau2": [
+      [
+        0.003,
+        0.003,
+        0.5,
+        0.05,
+        150.0
+      ],
+      [
+        0.003,
+        0.003,
+        0.02,
+        0.05,
+        150.0
+      ],
+      [
+        0.003,
+        0.003,
+        0.1,
+        0.02,
+        3.0
+      ],
+      [
+        0.003,
+        0.003,
+        0.01,
+        0.005,
+        0.4
+      ]
+    ],
+    "regression_inputs": "four capacity-normalised impedance terms and (SOC-50)^2; no raw SOC",
+    "delta_definition": "waveform minus turnpoint; negative means waveform has lower error",
+    "limitations": "Tang describes discharge and TRF. L9 uses charge and existing bounded LM. Paths differ in use of rest endpoints and fixed vs fitted taus. Fit gives no solver exit status. No EIS reference."
+  },
+  "file_inventory": [],
+  "manifest": {
+    "path": "repro\\out\\l9_download_manifest.json",
+    "status": "blocked_by_upstream_http_403",
+    "selected_ids": [
+      "PIP15825A00103075",
+      "PIP15827A00220999",
+      "PIP15829A06101445",
+      "PIP15D19A03226854",
+      "PIP15D25A03219538",
+      "PIP15N08A03230424",
+      "PIP15N12A03225967",
+      "PIP15N21A03207437",
+      "PIP15N26A01201901"
+    ]
+  },
+  "missing_requested_ids": [
+    "PIP15825A00103075",
+    "PIP15827A00220999",
+    "PIP15829A06101445",
+    "PIP15D19A03226854",
+    "PIP15D25A03219538",
+    "PIP15N08A03230424",
+    "PIP15N12A03225967",
+    "PIP15N21A03207437",
+    "PIP15N26A01201901"
+  ],
+  "ignored_input_files": [],
+  "expected_soc_rows": 90,
+  "paired_features_rows": 0,
+  "failed_soc_rows": 90,
+  "evaluation": {
+    "status": "blocked_no_raw_files",
+    "minimum_cells": 3,
+    "n_cells": 0,
+    "n_rows": 0
+  },
+  "audits": [
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15825A00103075",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15827A00220999",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15829A06101445",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D19A03226854",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15D25A03219538",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N08A03230424",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N12A03225967",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N21A03207437",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 5,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 10,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 15,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 20,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 25,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 30,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 35,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 40,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 45,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    },
+    {
+      "cell_id": "PIP15N26A01201901",
+      "soc_percent": 50,
+      "status": "missing_requested_raw_file",
+      "eligible": false
+    }
+  ],
+  "artifacts_for_this_run": []
+}
