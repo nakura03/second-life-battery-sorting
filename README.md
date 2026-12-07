@@ -19,19 +19,13 @@ python repro/run_all.py
 核心流程只读 `data/pulsebat/`（1.7 MB，已入库），单核约 8 分钟。
 缺论文 PDF / 原始波形的步骤会自动跳过。
 
-## 数据
+## 数据与文档
 
-- 已入库：6 个 PulseBat 处理表，SHA-256 见 [`data/README.md`](data/README.md)。
-- 原始 100 Hz 数据（6–7 GB × 2 ZIP）不入库；下载方式、大小与校验和见
-  [`data/README.md`](data/README.md)。
-- 论文 PDF 不入库（版权）；重建正文见 [`docs/论文原文说明.md`](docs/论文原文说明.md)。
-
-## 文档
-
-- [图解简报](briefing.html)（单文件、零依赖；下载后打开，或开启 Pages）
-- [复现报告](docs/复现报告.md) · [勘误](docs/复现报告_勘误.md) ·
-  [Zenodo 补充](docs/复现报告_补充_Zenodo真实数据.md)
-- [结论卡](docs/结论卡_两项验证.md) · [入门教程](docs/复现教程.md)
+- **数据**：6 个 PulseBat 处理表已入库；原始 100 Hz 数据（6–7 GB）的下载方式、
+  大小与校验和见 [`data/README.md`](data/README.md)。
+- **简报**：[`briefing.html`](briefing.html)（单文件、零依赖；下载后打开，或开启 Pages）。
+- **报告**：[复现报告](docs/复现报告.md) · [勘误](docs/复现报告_勘误.md) ·
+  [Zenodo 补充](docs/复现报告_补充_Zenodo真实数据.md) · [结论卡](docs/结论卡_两项验证.md)。
 
 ## 许可
 
