@@ -470,57 +470,45 @@ def chart_ladder():
 
 
 # --------------------------------------------------------------------------
-# 11. next-step workstreams (deliberately no calendar dates)
+# 11. whole-project plan (no calendar dates)
 # --------------------------------------------------------------------------
-def chart_workplan():
-    W, H = 960, 470
-    lanes = [
-        ("数据线", "var(--accent)", [
-            ("10 Ah 原始波形", "9 只预选 · QC 501 点 / 5 s"),
-            ("配对检验", "同一电芯 · 同一 SOC · 只换提取"),
-            ("归因 ΔRMSE", "端点法 vs 波形法"),
-        ]),
-        ("特征线", "var(--teal)", [
-            ("U1 去泄漏", "按真实可用容量重标定 SOC"),
-            ("增益是否保留", "SOC 已知 / 未知两种设定"),
-            ("特征方案", "可部署 / 仅协议校准"),
-        ]),
-        ("评估线", "var(--gold)", [
-            ("统一 benchmark", "3 类方法 · 同一划分与指标"),
-            ("分选代价层", "漏检 / 误检 / 阈值"),
-            ("决策图", "什么时候用脉冲阻抗"),
-        ]),
-    ]
+def chart_project_plan():
+    W, H = 960, 500
     b = []
-    xs = [110, 370, 630]
-    for i, (name, col, boxes) in enumerate(lanes):
-        y = 52 + i * 100
-        b.append(ln(30, y + 8, 78, y + 8, "axis", f'stroke="{col}" stroke-width="3"'))
-        b.append(t(30, y + 30, name, "ttl", "start"))
-        for j, (title, sub) in enumerate(boxes):
-            x = xs[j]
-            b.append(rect(x, y, 230, 64, "var(--card)",
-                          'stroke="var(--rule)" stroke-width="1" rx="3"'))
-            b.append(rect(x, y, 4, 64, col))
-            b.append(t(x + 16, y + 26, title, "ttl", "start"))
-            b.append(t(x + 16, y + 47, sub, "note", "start"))
-            if j < 2:
-                b.append(ln(x + 236, y + 32, x + 258, y + 32, "arrow",
-                            'marker-end="url(#ar2)"'))
-        # route down the right margin, then into the delivery box
-        b.append(ln(xs[2] + 230, y + 32, 884, y + 32, "arrow", 'stroke="var(--faint)"'))
-        b.append(ln(884, y + 32, 884, 358, "arrow", 'stroke="var(--faint)"'))
-    b.append(ln(884, 358, 747, 358, "arrow", 'stroke="var(--faint)"'))
-    b.append(ln(747, 358, 747, 380, "arrow", 'marker-end="url(#ar2)"'))
-    b.append(rect(630, 382, 230, 52, "var(--ink)", 'rx="3"'))
-    b.append(t(745, 414, "可复现包 + 报告", "ttl", "middle", 'style="fill:var(--paper)"'))
-    b.append(t(30, 462, "优先顺序：数据 → 特征 → 评估；任何一环失败，都如实报告缺口，不猜结论。",
-               "note", "start"))
-    defs = ('<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" '
+    # final outputs
+    b.append(rect(130, 28, 700, 66, 'var(--ink)', 'rx="3"'))
+    b.append(t(480, 55, '项目输出', 'ttl', 'middle', 'style="fill:var(--paper)"'))
+    b.append(t(480, 79, '对比报告 · benchmark 包 · 方法选择决策图', 'note', 'middle',
+               'style="fill:var(--paper)"'))
+    lanes = [
+        ('方法谱系', 'var(--accent)', ['EIS / 扫频', '脉冲阻抗（本文基线）', 'IC / DV 曲线', '数据驱动基线']),
+        ('统一 benchmark', 'var(--teal)', ['同一数据与 SOC 覆盖', '同一 LOBO / LOCO 协议', '同一误差与尾部指标', '同一设备 / 时间成本']),
+        ('分选决策', 'var(--gold)', ['SOH 阈值 80 / 70 %', '混淆矩阵与误判成本', '节拍 / 单芯成本', '适用边界与推荐']),
+    ]
+    xs = [40, 340, 640]
+    for (name, col, chips), x in zip(lanes, xs):
+        b.append(rect(x, 150, 280, 180, 'var(--card)', 'stroke="var(--rule)" rx="3"'))
+        b.append(rect(x, 150, 280, 4, col))
+        b.append(t(x + 16, 177, name, 'ttl', 'start'))
+        for i, chip in enumerate(chips):
+            y = 192 + i * 32
+            b.append(rect(x + 14, y, 252, 24, 'var(--paper)', 'stroke="var(--rule)" rx="2"'))
+            b.append(t(x + 26, y + 17, chip, 'note', 'start'))
+        # column -> output
+        b.append(ln(x + 140, 150, x + 140, 101, 'arrow', 'marker-end="url(#ar3)"'))
+        # foundation -> column
+        b.append(ln(x + 140, 388, x + 140, 333, 'arrow', 'marker-end="url(#ar3)"'))
+    # foundation
+    b.append(rect(40, 388, 880, 64, 'var(--card)', 'stroke="var(--ink)" rx="3"'))
+    b.append(t(60, 414, '复现与证据链（已完成）', 'ttl', 'start'))
+    b.append(t(60, 436, 'Table 5.1 · 跨容量 · SOC 形状 · 两法对照 · Fig 5.1', 'note', 'start'))
+    b.append(t(40, 484, '顺序：先定义比较维度，再在同一条件下测，最后把误差翻译成产线成本。',
+               'note', 'start'))
+    defs = ('<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" '
             'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
             '<path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker></defs>')
-    return svg(defs + "".join(b), W, H,
-               "下一步的三条工作线：数据配对、特征去泄漏、评估与决策图，最终汇成可复现包")
+    return svg(defs + ''.join(b), W, H,
+               '项目计划图：已完成复现作为证据基础，向上依次是方法谱系、统一 benchmark、分选决策，最终汇成报告、benchmark 包与决策图')
 
 
 CHARTS = {
@@ -535,7 +523,7 @@ CHARTS = {
     "{{CHART_TWOPATH}}": chart_twopath,
     "{{CHART_SCATTER}}": chart_scatter,
     "{{CHART_LADDER}}": chart_ladder,
-    "{{CHART_WORKPLAN}}": chart_workplan,
+    "{{CHART_PROJECT_PLAN}}": chart_project_plan,
 }
 
 
