@@ -17,7 +17,6 @@ python repro/run_all.py
 ```
 
 核心流程只读 `data/pulsebat/`（1.7 MB，已入库），单核约 8 分钟。
-缺论文 PDF / 原始波形的步骤会自动跳过。
 
 ## 数据与文档
 
